@@ -6,7 +6,6 @@ from pathlib import Path
 
 PKG_DIR = Path(__file__).resolve().parent
 ENGINE_DIR = PKG_DIR.parent
-SKILL_DIR = ENGINE_DIR.parent
 ELK_JS = ENGINE_DIR / "elk_layout.js"
 BUNDLED_FLUENT = ENGINE_DIR / "assets" / "fluent"
 REQUIREMENTS = ENGINE_DIR / "requirements.txt"

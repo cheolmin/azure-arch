@@ -108,13 +108,6 @@ def cross(a, b, margin=4.0) -> bool:
     return ma < t < 1 - ma and mb < u < 1 - mb
 
 
-def dist_seg(pt, p, q) -> float:
-    dx, dy = q[0] - p[0], q[1] - p[1]
-    L2 = dx * dx + dy * dy
-    t = 0.0 if L2 < 1e-9 else max(0.0, min(1.0, ((pt[0] - p[0]) * dx + (pt[1] - p[1]) * dy) / L2))
-    return math.hypot(pt[0] - (p[0] + t * dx), pt[1] - (p[1] + t * dy))
-
-
 def dist_box(pt, b) -> float:
     dx = max(b[0] - pt[0], 0, pt[0] - (b[0] + b[2]))
     dy = max(b[1] - pt[1], 0, pt[1] - (b[1] + b[3]))

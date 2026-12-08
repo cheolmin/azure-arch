@@ -11,7 +11,6 @@ from typing import Any, Optional
 
 from . import icons as icons_mod
 from . import theme as T
-from .text import LINE_FACTOR
 
 
 @dataclass

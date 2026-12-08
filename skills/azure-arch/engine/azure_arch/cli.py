@@ -11,7 +11,7 @@ from . import api as render_mod
 from .spec import SpecError
 
 
-def _print_report(res, spec_name: str) -> None:
+def _print_report(res) -> None:
     for w in res.warnings:
         print(f"warning: {w}")
     for i in res.issues:
@@ -40,7 +40,7 @@ def cmd_render(a) -> int:
         res = render_mod.render(a.spec, out, scale=a.scale, theme=a.theme, svg=a.svg)
     except SpecError as e:
         return _spec_error(e)
-    _print_report(res, a.spec)
+    _print_report(res)
     for p in (res.png, res.svg):
         if p:
             print(f"wrote {p}")
