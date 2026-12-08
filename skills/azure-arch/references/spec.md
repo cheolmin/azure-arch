@@ -50,7 +50,7 @@ edges:
 |---|---|---|
 | `id` | required | Unique id. Edges and the draw.io cell use it. Use lowercase words and hyphens. Not `0` or `1`, and no `->` or `:`. |
 | `label` | service name | Text under the icon. For an `azure:` icon, leave it out and the engine writes the official service name. |
-| `sub` | none | Second line under the label: the role, SKU, protocol or address range. |
+| `sub` | none | Second line under the label: the role, SKU, protocol or address range. Keep it to one short line. |
 | `icon` | none | Icon ref: `azure:<name>` or `fluent:<name>`. See `icons.md`. |
 | `group` | none | Id of the innermost group that holds the node. |
 | `step` | none | Step number drawn under the label in bold accent text, for example `"③"` or `"(ii)"`. |
@@ -181,6 +181,7 @@ picture.
 | `label-over-node` | warning | An edge label sits on a box. | Shorten the label, or make the straight piece of line longer. |
 | `icon-label` | warning | The text under an `azure:` icon is a role, not the service name. | Set `label` to the service, or leave it out. Move the role to `sub`. |
 | `edge-no-label` | warning | A line does not say what flows on it. | Set `label` (what goes from `from` to `to`) and, for a reply, `back`. |
+| `canvas-aspect` | warning | The picture is wider than 3:1 or taller than 1:3. Its text gets tiny in a document or slide. | Wrap the flow into more rows or columns. Shorten `sub` to one short line. |
 
 ## Example: hub and spoke
 
