@@ -6,7 +6,7 @@
       "name": "azure-arch",
       "source": "./",
       "description": "Draw Azure architecture diagrams as PNG, SVG and editable draw.io files from a YAML spec, in the style of AWS reference architectures",
-      "version": "0.2.1"
+      "version": "0.2.2"
     }
   ]
 }
