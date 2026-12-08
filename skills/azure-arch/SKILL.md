@@ -48,7 +48,8 @@ The first call sets up `~/.azure-arch`: Python packages, the Azure icon set and 
    line or a frame, that the frames nest as intended, and that the flow reads in one direction.
 5. Fix the YAML, not the image, and render again. Repeat until the picture is clean.
 6. Run `arch.py check spec.yaml`. Fix every error and every warning that is a real defect. When `canvas-aspect`
-   shows, wrap the flow into more rows and shorten `sub`, then run `check` again until it is gone.
+   shows, use `layout: grid`, wrap the flow into more rows with `pos`, drop `w` and shorten `sub`. Then run `check`
+   again until it is gone.
 7. Report the three output paths, the spec path and any warnings you left, with the reason for each.
 
 ## Drawing rules
@@ -64,10 +65,11 @@ The first call sets up `~/.azure-arch`: Python packages, the Azure icon set and 
 - Put processing stages in step boxes: a `style: step` group with `step: "②"`, and `style: step` nodes inside it
   with `step: "(i)"`, `"(ii)"`.
 - Keep group titles short. Move details such as an address range or a SKU into a node `sub`.
-- Keep the picture under about 3:1 (width to height). Wrap a long flow into rows, for example 4 or 5 nodes in a
-  row and a second row for the next stage. A picture wider than that gets tiny text in a document or slide.
+- Keep the picture between about 1:3 and 3:1 (width to height); `check` warns past 3.5:1. Wrap a long flow into rows, for example 4 or 5
+  nodes in a row and a second row for the next stage. A wider picture gets tiny text in a document or slide.
+  `layout: auto` puts a chain in one row and ignores `pos`, so it cannot wrap. Use `layout: grid` for a chain.
 - Use `layout: grid` for most architectures. It gives a fixed reading order and stable nesting. Use `layout: auto`
-  for a simple flow with about 8 nodes or fewer. Use `layout: manual` to copy an existing picture exactly.
+  for a small branching flow with about 6 nodes or fewer. Use `layout: manual` to copy an existing picture exactly.
 
 Full field list, defaults and examples: `references/spec.md`. Icon names and frame badge icons:
 `references/icons.md`.
@@ -81,7 +83,7 @@ Full field list, defaults and examples: `references/spec.md`. Icon names and fra
 | An edge label has no room | Shorten it, or move the text into the node `sub` (for example `sub: HTTPS`) |
 | Lines cross | Change the order of the nodes in a row or column |
 | A frame title is too long | Shorten it and move the detail into a node `sub` |
-| `canvas-aspect`: the picture is too wide or too tall | Wrap the flow into more rows or columns. Shorten `sub` to one short line |
+| `canvas-aspect`: the picture is too wide or too tall | Use `layout: grid` and wrap the flow into more rows or columns with `pos`. Drop `w`. Shorten `sub` to one short line |
 
 ## Editing
 

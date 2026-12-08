@@ -271,7 +271,8 @@ def test_very_wide_picture_is_linted_with_ratio_and_fix(tmp_path):
     r = api.render(WIDE, tmp_path / "t")
     hits = [i for i in r.issues if i["rule"] == "canvas-aspect"]
     assert len(hits) == 1 and hits[0]["severity"] == "warning"
-    assert "5.4:1" in hits[0]["message"] and "rows" in hits[0]["fix"] and "sub" in hits[0]["fix"]
+    ratio = float(re.search(r"ratio ([0-9.]+):1", hits[0]["message"]).group(1))
+    assert 5.0 <= ratio <= 6.0 and "rows" in hits[0]["fix"] and "sub" in hits[0]["fix"]
     out = cli("check", WIDE)
     assert "[canvas-aspect]" in out.stdout and out.returncode == 0, out.stdout + out.stderr
 
@@ -285,6 +286,22 @@ def test_tall_picture_is_linted_and_a_balanced_one_is_not(tmp_path):
 
     assert "canvas-aspect" in rules(column(8))
     assert "canvas-aspect" not in rules(column(3))
+
+
+def test_aspect_limit_is_three_and_a_half_to_one():
+    def rules(w, h):
+        spec = {"size": [w, h], "nodes": [{"id": "a", "icon": "azure:app-services", "pos": [1, 1]}]}
+        return [i["rule"] for i in api.analyze(spec)[1]]
+
+    assert "canvas-aspect" not in rules(3500, 1000)
+    assert "canvas-aspect" in rules(3501, 1000)
+    assert "canvas-aspect" not in rules(1000, 3500)
+    assert "canvas-aspect" in rules(1000, 3501)
+
+
+def test_aspect_rule_survives_a_zero_height_canvas():
+    _, issues = api.analyze({"padding": -11, "nodes": [{"id": "a", "style": "dot"}]})
+    assert "canvas-aspect" not in [i["rule"] for i in issues]
 
 
 def test_examples_are_not_flagged_for_aspect(rendered):

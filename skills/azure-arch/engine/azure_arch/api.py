@@ -34,12 +34,12 @@ class Result:
         return self.canvas.elems if self.canvas else []
 
 
-MAX_ASPECT = 3.0
+MAX_ASPECT = 3.5  # leaves room for fonts wider than Segoe UI (DejaVu draws hub-spoke at 3.2:1)
 
 
 def lint(d: Diagram, cv: Canvas) -> list[dict]:
     """Geometry lint, plus the spec rules: every icon exists, every line says what flows on it, and the picture is not
-    wider or taller than 3:1."""
+    wider or taller than 3.5:1."""
     issues = check_mod.check_elems(cv.elems, (cv.width, cv.height))
     for el in cv.elems:
         if el.role == "icon-missing":
@@ -50,12 +50,12 @@ def lint(d: Diagram, cv: Canvas) -> list[dict]:
         if not e.label:
             issues.append(check_mod._issue("warning", "edge-no-label", f"line {e.src}->{e.dst} does not say what flows on it",
                                            [f"{e.src}->{e.dst}"], "label: what goes from `from` to `to`; back: what returns"))
-    ratio = cv.width / cv.height
-    if ratio > MAX_ASPECT or ratio < 1 / MAX_ASPECT:
+    ratio = cv.width / cv.height if cv.width > 0 and cv.height > 0 else None
+    if ratio is not None and not 1 / MAX_ASPECT <= ratio <= MAX_ASPECT:
         issues.append(check_mod._issue("warning", "canvas-aspect",
                                        f"the picture is {cv.width:.0f} x {cv.height:.0f} px (ratio {ratio:.1f}:1); "
                                        f"it gets tiny text in a document or slide",
-                                       fix="wrap the flow into more rows or columns, and shorten `sub` to one short line"))
+                                       fix="use layout: grid and wrap the flow into more rows or columns with `pos`; drop `w` and shorten `sub` to one short line"))
     return issues
 
 
