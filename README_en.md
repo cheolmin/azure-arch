@@ -7,7 +7,7 @@ It works in GitHub Copilot CLI and Claude Code. The output is one PNG file, and 
 
 <img src="imgs/foundry-mlops.png" alt="Microsoft Foundry MLOps architecture"/>
 
-<p align="center"><em>Drawn from "Draw an MLOps architecture on Microsoft Foundry" · Spec: <a href="skills/azure-arch/examples/foundry-mlops.yaml"><code>examples/foundry-mlops.yaml</code></a></em></p>
+<p align="center"><em>Microsoft Foundry MLOps example · Spec: <a href="skills/azure-arch/examples/foundry-mlops.yaml"><code>examples/foundry-mlops.yaml</code></a></em></p>
 
 ## Features
 

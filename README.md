@@ -7,7 +7,7 @@ GitHub Copilot CLI와 Claude Code에서 씁니다. 결과는 PNG 파일 하나�
 
 <img src="imgs/foundry-mlops.png" alt="Microsoft Foundry MLOps 아키텍처"/>
 
-<p align="center"><em>"Microsoft Foundry로 MLOps 아키텍처 그려줘"로 그린 예 · 스펙: <a href="skills/azure-arch/examples/foundry-mlops.yaml"><code>examples/foundry-mlops.yaml</code></a></em></p>
+<p align="center"><em>Microsoft Foundry MLOps 예제 · 스펙: <a href="skills/azure-arch/examples/foundry-mlops.yaml"><code>examples/foundry-mlops.yaml</code></a></em></p>
 
 ## 특징
 
