@@ -80,9 +80,13 @@ def _text_value(paras, inner_w, with_color=True) -> str:
     return "<br>".join(rows)
 
 
-def _rel(pt, box):
+def _attach(pt, box):
+    """draw.io port for a route end: fraction of the box clamped to its edge, plus the px offset past the edge
+    (an icon vertex is the icon only; the engine starts lines below its label)."""
     x, y, w, h = box
-    return (min(1.0, max(0.0, (pt[0] - x) / w)) if w else 0.5, min(1.0, max(0.0, (pt[1] - y) / h)) if h else 0.5)
+    rx = min(1.0, max(0.0, (pt[0] - x) / w)) if w else 0.5
+    ry = min(1.0, max(0.0, (pt[1] - y) / h)) if h else 0.5
+    return rx, ry, pt[0] - (x + rx * w), pt[1] - (y + ry * h)
 
 
 def _path_point(pts, t):
@@ -252,11 +256,11 @@ def to_drawio(cv: Canvas) -> str:
         if ed.style != "solid":
             kv.update(dashed="1", dashPattern="1 3" if ed.style == "dotted" else "6 4")
         if sbox:
-            ex, ey = _rel(pts[0], sbox)
-            kv.update(exitX=f"{ex:.3f}", exitY=f"{ey:.3f}", exitDx="0", exitDy="0")
+            ex, ey, edx, edy = _attach(pts[0], sbox)
+            kv.update(exitX=f"{ex:.3f}", exitY=f"{ey:.3f}", exitDx=_f(edx), exitDy=_f(edy))
         if dbox:
-            nx, ny = _rel(pts[-1], dbox)
-            kv.update(entryX=f"{nx:.3f}", entryY=f"{ny:.3f}", entryDx="0", entryDy="0")
+            nx, ny, ndx, ndy = _attach(pts[-1], dbox)
+            kv.update(entryX=f"{nx:.3f}", entryY=f"{ny:.3f}", entryDx=_f(ndx), entryDy=_f(ndy))
         doc.edge(eid, _style(**kv), ed.src, ed.dst, pts[1:-1])
         for which in ("label", "back"):
             le = edge_labels.get(k, {}).get(which)
