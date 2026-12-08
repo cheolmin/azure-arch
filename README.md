@@ -1,6 +1,6 @@
 # azure-arch — Azure 아키텍처 도표 생성기
 
-YAML 스펙으로 Azure 아키텍처 도표를 그리는 Agent Skill입니다. 결과는 AWS 레퍼런스 아키텍처와 같은 모양입니다.
+YAML 스펙으로 Azure 아키텍처 도표를 그리는 Agent Skill입니다.
 아이콘 밑에 서비스 이름이 있고, 선 옆에 무엇이 오가는지 씁니다. 결과는 PNG 파일 하나이고, draw.io에서 바로 열어 고칠 수 있습니다.
 Claude Code와 GitHub Copilot CLI에서 씁니다. AI는 스펙만 쓰고, 배치·선 경로·검사는 엔진이 항상 같은 결과로 처리합니다.
 
@@ -11,7 +11,7 @@ Claude Code와 GitHub Copilot CLI에서 씁니다. AI는 스펙만 쓰고, 배�
 
 ## 주요 기능
 
-- AWS 레퍼런스 아키텍처 모양: 공식 아이콘, 아이콘 밑 서비스 이름, 둘째 줄 역할, 얇은 직각 화살표
+- 공식 아이콘, 아이콘 밑 서비스 이름, 둘째 줄 역할, 얇은 직각 화살표
 - 화살표 옆 흐름 글자: `label`은 가는 내용(요청), `back`은 돌아오는 내용(응답). 선·상자·틀·다른 글자와 겹치지 않게 놓음
 - 중첩 경계: 리전 › VNet › 서브넷, 가용성 영역(점선), 온프레미스, 단계 박스. 왼쪽 위에 배지 아이콘
 - 편집 가능한 결과: `x.png` 파일 하나. 어디에나 붙여 넣는 이미지이고, 안에 draw.io 도표가 들어 있어 draw.io에서 바로 열림. `--svg`를 주면 편집 가능한 벡터 `x.svg`도 만듦
@@ -37,7 +37,7 @@ Claude Code와 GitHub Copilot CLI에서 씁니다. AI는 스펙만 쓰고, 배�
 <td><img src="imgs/hub-spoke.png" alt="허브-스포크 네트워크" width="450"/></td>
 </tr>
 <tr>
-<td align="center"><em>영역 중복 3계층 웹 (AWS 레퍼런스의 Azure 버전)</em></td>
+<td align="center"><em>영역 중복 3계층 웹</em></td>
 <td align="center"><em>허브-스포크 네트워크와 온프레미스 연결</em></td>
 </tr>
 <tr>

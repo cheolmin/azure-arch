@@ -1,7 +1,7 @@
 # azure-arch — Azure architecture diagram generator
 
-azure-arch is an Agent Skill that draws Azure architecture diagrams from a YAML spec. The result looks like an AWS
-reference architecture. The service name sits under each icon, and the text beside each line says what goes in and
+azure-arch is an Agent Skill that draws Azure architecture diagrams from a YAML spec.
+The service name sits under each icon, and the text beside each line says what goes in and
 what comes out. The output is one PNG file, and you can open it in draw.io and edit it. It works in Claude Code and GitHub Copilot CLI.
 The AI writes only the spec. The engine does the layout, the line routes and the check, and gives the same result
 every time.
@@ -13,8 +13,7 @@ every time.
 
 ## Features
 
-- The AWS reference architecture look: official icons, the service name under each icon, the role on a second line,
-  and thin right-angle arrows.
+- Official icons, the service name under each icon, the role on a second line, and thin right-angle arrows.
 - Flow text beside each arrow. `label` is what goes out (the request), and `back` is what comes back (the response).
   The engine keeps the text clear of lines, boxes, frames and other text.
 - Nested frames: region › VNet › subnet, availability zones (dashed), on-premises sites and step boxes. Each frame
@@ -44,7 +43,7 @@ every time.
 <td><img src="imgs/hub-spoke.png" alt="Hub-spoke network" width="450"/></td>
 </tr>
 <tr>
-<td align="center"><em>Zone-redundant three-tier web (Azure port of the AWS reference)</em></td>
+<td align="center"><em>Zone-redundant three-tier web</em></td>
 <td align="center"><em>Hub-spoke network with an on-premises link</em></td>
 </tr>
 <tr>
