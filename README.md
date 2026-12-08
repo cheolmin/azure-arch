@@ -23,34 +23,91 @@ Claude Code와 GitHub Copilot CLI에서 씁니다. AI는 스펙만 쓰고, 배�
 
 ## 예제
 
-<table>
-<tr>
-<td><img src="imgs/foundry-mlops.png" alt="Microsoft Foundry MLOps" width="450"/></td>
-<td><img src="imgs/foundry-mlops-dark.png" alt="Microsoft Foundry MLOps, 다크" width="450"/></td>
-</tr>
-<tr>
-<td align="center"><em>Microsoft Foundry MLOps: 데이터 준비 → 학습 → 배포 → 모니터링 → 재학습</em></td>
-<td align="center"><em>같은 도표, 다크 (<code>theme: dark</code>)</em></td>
-</tr>
-<tr>
-<td><img src="imgs/web-3tier.png" alt="영역 중복 3계층 웹 아키텍처" width="450"/></td>
-<td><img src="imgs/hub-spoke.png" alt="허브-스포크 네트워크" width="450"/></td>
-</tr>
-<tr>
-<td align="center"><em>영역 중복 3계층 웹</em></td>
-<td align="center"><em>허브-스포크 네트워크와 온프레미스 연결</em></td>
-</tr>
-<tr>
-<td><img src="imgs/aks-microservices.png" alt="AKS 마이크로서비스" width="450"/></td>
-<td><img src="imgs/data-pipeline.png" alt="데이터 파이프라인" width="450"/></td>
-</tr>
-<tr>
-<td align="center"><em>AKS 마이크로서비스</em></td>
-<td align="center"><em>데이터 파이프라인: 단계 박스와 화살표 옆 흐름</em></td>
-</tr>
-</table>
+아래 그림은 모두 이 스킬이 그린 결과입니다. 각 그림 밑의 YAML로 똑같이 다시 그릴 수 있습니다.
 
-도표 규칙 (검사가 확인):
+### Microsoft Foundry MLOps
+
+데이터 준비 → 학습 → 배포 → 모니터링 → 재학습. Foundry 프로젝트는 강조 틀, 운영 런타임은 VNet 틀로 나눕니다. Azure ML과 Foundry Models 사이처럼 양쪽으로 오가는 선에는 `label`과 `back`을 함께 씁니다.
+
+<img src="imgs/foundry-mlops.png" alt="Microsoft Foundry MLOps"/>
+
+스펙: [`examples/foundry-mlops.yaml`](skills/azure-arch/examples/foundry-mlops.yaml)
+
+<details><summary>다크 테마 보기</summary>
+
+<img src="imgs/foundry-mlops-dark.png" alt="Microsoft Foundry MLOps, dark"/>
+
+같은 스펙에 `theme: dark`를 준 결과입니다.
+
+</details>
+
+### 영역 중복 3계층 웹
+
+Front Door와 DNS는 리전 밖 에지 틀에 둡니다. 웹·앱·DB 서브넷을 가용성 영역 2개에 나누고, 영역은 점선 틀로 그립니다.
+
+<img src="imgs/web-3tier.png" alt="영역 중복 3계층 웹" width="640"/>
+
+스펙: [`examples/web-3tier.yaml`](skills/azure-arch/examples/web-3tier.yaml)
+
+<details><summary>다크 테마 보기</summary>
+
+<img src="imgs/web-3tier-dark.png" alt="영역 중복 3계층 웹, dark" width="640"/>
+
+같은 스펙에 `theme: dark`를 준 결과입니다.
+
+</details>
+
+### 허브-스포크 네트워크
+
+본사 데이터 센터에서 ExpressRoute로 허브 VNet에 연결합니다. 방화벽을 지나 스포크 VNet 2개로 갑니다. 관리 트래픽은 점선입니다.
+
+<img src="imgs/hub-spoke.png" alt="허브-스포크 네트워크"/>
+
+스펙: [`examples/hub-spoke.yaml`](skills/azure-arch/examples/hub-spoke.yaml)
+
+<details><summary>다크 테마 보기</summary>
+
+<img src="imgs/hub-spoke-dark.png" alt="허브-스포크 네트워크, dark"/>
+
+같은 스펙에 `theme: dark`를 준 결과입니다.
+
+</details>
+
+### AKS 마이크로서비스
+
+Front Door와 API Management를 지나 AKS로 갑니다. Cosmos DB, Service Bus, Key Vault는 프라이빗 엔드포인트 서브넷에 둡니다.
+
+<img src="imgs/aks-microservices.png" alt="AKS 마이크로서비스"/>
+
+스펙: [`examples/aks-microservices.yaml`](skills/azure-arch/examples/aks-microservices.yaml)
+
+<details><summary>다크 테마 보기</summary>
+
+<img src="imgs/aks-microservices-dark.png" alt="AKS 마이크로서비스, dark"/>
+
+같은 스펙에 `theme: dark`를 준 결과입니다.
+
+</details>
+
+### 스트리밍·배치 데이터 파이프라인
+
+공장 장비의 이벤트 스트림과 ERP의 야간 복사가 Data Lake에서 만나고, Synapse를 거쳐 Power BI 대시보드로 갑니다.
+
+<img src="imgs/data-pipeline.png" alt="스트리밍·배치 데이터 파이프라인"/>
+
+스펙: [`examples/data-pipeline.yaml`](skills/azure-arch/examples/data-pipeline.yaml)
+
+<details><summary>다크 테마 보기</summary>
+
+<img src="imgs/data-pipeline-dark.png" alt="스트리밍·배치 데이터 파이프라인, dark"/>
+
+같은 스펙에 `theme: dark`를 준 결과입니다.
+
+</details>
+
+### 도표 규칙
+
+검사가 아래 규칙을 확인합니다.
 
 - Azure·Microsoft 아이콘만 씁니다(`azure:`, `fluent:`).
 - 아이콘 밑에는 서비스 이름을 씁니다. 비우면 공식 이름을 자동으로 넣습니다. 역할은 `sub`에 씁니다.
