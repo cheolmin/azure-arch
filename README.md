@@ -17,7 +17,8 @@ GitHub Copilot CLI와 Claude Code에서 씁니다. 결과는 PNG 파일 하나�
 | **선마다 무엇이 오가는지** | 가는 내용(`label`)과 돌아오는 내용(`back`)을 선 옆에 씁니다. 선·상자·다른 글자와 겹치지 않게 놓습니다 |
 | **고칠 수 있는 결과** | `x.drawio.png` 하나가 이미지이면서 draw.io 도표입니다. 문서에 붙이고, draw.io에서 열어 고칩니다 |
 | **항상 같은 결과** | AI는 YAML 스펙만 씁니다. 배치, 선 경로, 검사는 엔진이 합니다. 같은 스펙은 항상 같은 그림이 됩니다 |
-| **자동 검사** | 겹친 상자, 상자를 지나는 선, 틀 위의 글자, 이름 없는 아이콘, 너무 긴 그림(3.5:1 초과)을 찾아 AI가 다시 그리게 합니다 |
+| **공식 아이콘** | Azure 공식 아이콘 700개 이상과 Fluent 아이콘(사람, 장치, 건물 등) |
+| **자동 검사** | 겹친 상자, 상자를 지나는 선, 틀 위의 글자, 이름 없는 아이콘, 너무 길거나 높은 그림(3.5:1 초과)을 찾아 AI가 다시 그리게 합니다 |
 
 ## 시작하기
 
@@ -67,7 +68,7 @@ DB는 SQL Database, 세션은 Redis야.
 
 > [!NOTE]
 > 배치와 문구는 AI가 쓰는 스펙에 따라 달라집니다. 같은 프롬프트로도 위 그림과 비슷하지만 똑같지는 않은 그림이 나옵니다.
-> 위 그림과 똑같이 그리려면 아래 예제의 YAML을 주고 "이 스펙으로 그려줘"라고 요청합니다.
+> 위 그림과 똑같이 그리려면 [`foundry-mlops.yaml`](skills/azure-arch/examples/foundry-mlops.yaml) 같은 예제 YAML을 주고 "이 스펙으로 그려줘"라고 요청합니다.
 
 ## 고치기
 
@@ -78,6 +79,7 @@ DB는 SQL Database, 세션은 Redis야.
 
 - 파일 이름 끝 `.drawio.png`를 그대로 두세요. VS Code는 이 이름만 편집 도표로 엽니다.
 - draw.io에서 고친 내용은 스펙에 들어가지 않습니다. 다시 그리면 파일을 덮어쓰므로, 손으로 고친 파일은 다른 이름으로 저장하세요.
+- draw.io 셀 id는 YAML id와 같습니다. 손으로 고친 파일과 다시 그린 파일을 id로 맞춰 보며 고친 내용을 스펙에 옮길 수 있습니다.
 
 ## 예제
 
@@ -169,6 +171,7 @@ python skills/azure-arch/scripts/arch.py check skills/azure-arch/examples/web-3t
 
 # 아이콘 검색 (azure: / fluent: 접두어로 범위 지정)
 python skills/azure-arch/scripts/arch.py icons "front door"
+python skills/azure-arch/scripts/arch.py icons fluent:person
 
 # 런타임 설치와 수리
 python skills/azure-arch/scripts/arch.py setup
@@ -183,7 +186,7 @@ copilot plugin update azure-arch@azure-arch
 claude plugin update azure-arch@azure-arch
 ```
 
-`npx skills`나 `gh skill`로 설치했다면 설치 명령을 다시 실행합니다.
+`npx skills`나 `gh skill`로 설치했다면 설치 명령을 다시 실행합니다. 바뀐 Python 패키지는 다음 실행 때 자동으로 설치합니다.
 
 ## 라이선스
 

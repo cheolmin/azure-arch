@@ -17,7 +17,8 @@ It works in GitHub Copilot CLI and Claude Code. The output is one PNG file, and 
 | **What flows on each line** | What goes out (`label`) and what comes back (`back`) beside each line, clear of lines, boxes and other text |
 | **Editable output** | One `x.drawio.png` is both an image and a draw.io diagram. Paste it into a document, or open it in draw.io and edit it |
 | **Same result every time** | The AI writes only the YAML spec. The engine does the layout, the line routes and the check. The same spec always gives the same picture |
-| **Automatic check** | Finds overlapping boxes, lines through boxes, text on frames, icons without a name and pictures longer than 3.5:1, so the AI draws again |
+| **Official icons** | 700+ official Azure icons and Fluent icons (people, devices, buildings and more) |
+| **Automatic check** | Finds overlapping boxes, lines through boxes, text on frames, icons without a name and pictures wider or taller than 3.5:1, so the AI draws again |
 
 ## Get started
 
@@ -67,7 +68,7 @@ renders it, checks it, looks at the picture and fixes it. At the end it gives yo
 
 > [!NOTE]
 > The layout and wording depend on the spec the AI writes. The same prompt gives a picture like the one above, not the
-> same one. To get exactly the picture above, give the AI the example YAML below and ask it to draw that spec.
+> same one. To get exactly the picture above, give the AI an example YAML such as [`foundry-mlops.yaml`](skills/azure-arch/examples/foundry-mlops.yaml) and ask it to draw that spec.
 
 ## Edit
 
@@ -78,6 +79,7 @@ renders it, checks it, looks at the picture and fixes it. At the end it gives yo
 
 - Keep the `.drawio.png` ending. VS Code opens only this name as an editable diagram.
 - Edits made in draw.io do not go back into the spec. A new render overwrites the file, so save a hand-edited file under another name.
+- The draw.io cell ids are the YAML ids. Match a hand-edited file and a new render by id to move your edits into the spec.
 
 ## Examples
 
@@ -169,6 +171,7 @@ python skills/azure-arch/scripts/arch.py check skills/azure-arch/examples/web-3t
 
 # Search icons (limit the search with the azure: or fluent: prefix)
 python skills/azure-arch/scripts/arch.py icons "front door"
+python skills/azure-arch/scripts/arch.py icons fluent:person
 
 # Install or repair the runtime
 python skills/azure-arch/scripts/arch.py setup
@@ -183,7 +186,7 @@ copilot plugin update azure-arch@azure-arch
 claude plugin update azure-arch@azure-arch
 ```
 
-If you installed with `npx skills` or `gh skill`, run the install command again.
+If you installed with `npx skills` or `gh skill`, run the install command again. The next run installs any changed Python packages.
 
 ## License
 
