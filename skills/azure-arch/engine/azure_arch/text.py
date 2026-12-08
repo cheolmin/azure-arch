@@ -35,7 +35,7 @@ _CANDIDATES = {
                     "NanumGothicBold.ttf", "NanumGothic-Bold.ttf"],
 }
 
-_CJK = "\u1100-\u11ff\u3000-\u303f\u3130-\u318f\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef"
+_CJK = "\u1100-\u11ff\u3000-\u303f\u3040-\u30ff\u3130-\u318f\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef"
 _CJK_RUN = re.compile(f"([{_CJK}]+)|([^{_CJK}]+)")
 _SPACE = re.compile(r"(\s+)")
 
@@ -120,6 +120,9 @@ def metrics(px: float, bold: bool = False) -> tuple[float, float]:
     return float(a), float(d)
 
 
+_REF_PX10 = 1000  # 100 px
+
+
 def char_width(text: str, px: float, bold: bool = False) -> float:
     """Width in px of one run of text at `px`."""
     if not text:
@@ -129,9 +132,11 @@ def char_width(text: str, px: float, bold: bool = False) -> float:
     for m in _CJK_RUN.finditer(text):
         seg = m.group(0)
         kind = "cjk" if m.group(1) else "latin"
-        f = _font(kind, bold, key)
+        f = _font(kind, bold, _REF_PX10)
         if f is not None:
-            total += f.getlength(seg)
+            # measure at a large size and scale: at small sizes Pillow rounds every advance to whole pixels,
+            # while resvg lays out with the font's exact advances
+            total += f.getlength(seg) * key / _REF_PX10
         else:
             total += len(seg) * px * (1.0 if kind == "cjk" else 0.55) * (1.06 if bold else 1)
     return total
