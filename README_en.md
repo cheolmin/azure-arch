@@ -18,8 +18,8 @@ every time.
   The engine keeps the text clear of lines, boxes, frames and other text.
 - Nested frames: region › VNet › subnet, availability zones (dashed), on-premises sites and step boxes. Each frame
   has a badge icon in its top-left corner.
-- Editable output in one file: `x.png`. Paste it anywhere as an image. It carries the draw.io diagram inside, so
-  draw.io opens it for editing. Add `--svg` for a vector `x.svg` that is also editable.
+- Editable output in one file: `x.drawio.png`. Paste it anywhere as an image. It carries the draw.io diagram inside, so
+  draw.io opens it for editing. Add `--svg` for a vector `x.drawio.svg` that is also editable.
 - The draw.io cell ids are the YAML ids. You can compare a hand-edited file with a new render by id.
 - Three layouts: `grid` (cell positions, the default), `auto` (ELK auto layout) and `manual` (px coordinates).
 - Automatic check: overlapping boxes, lines through boxes, text on frames, crossings and icons without a service
@@ -134,7 +134,7 @@ You can edit a diagram in two ways. Pick one by the size of the change.
 
 | Change | Method |
 |---|---|
-| Small edit: move a box, change a color, add a note, fix text | Open `x.png` in draw.io (desktop app, app.diagrams.net, VS Code Draw.io Integration) and edit it there |
+| Small edit: move a box, change a color, add a note, fix text | Open `x.drawio.png` in draw.io (desktop app, app.diagrams.net, VS Code Draw.io Integration) and edit it there. Keep the `.drawio.png` ending: VS Code needs it |
 | Structural change: add or remove a service, a frame or a line, change the layout | Edit the YAML and render again. Ask the AI, for example "Remove Redis and add Cosmos DB" |
 
 - Edits made in draw.io are not written back to the YAML. A new render overwrites the output file. To keep a
@@ -147,7 +147,7 @@ The CLI is `scripts/arch.py` in the skill folder. The examples below run from th
 skill, use `~/.claude/skills/azure-arch/scripts/arch.py` or `~/.copilot/skills/azure-arch/scripts/arch.py`.
 
 ```bash
-# Render: out/web-3tier.png (add --svg for out/web-3tier.svg too)
+# Render: out/web-3tier.drawio.png (add --svg for out/web-3tier.drawio.svg too)
 python skills/azure-arch/scripts/arch.py render skills/azure-arch/examples/web-3tier.yaml -o out/web-3tier
 
 # Check: overlaps, lines through boxes, text on frames, crossings, icons without a service name

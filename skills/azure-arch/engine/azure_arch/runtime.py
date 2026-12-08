@@ -43,6 +43,21 @@ def _has_pip(py: Path) -> bool:
                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
 
 
+def _remove_venv() -> None:
+    """Delete the old venv. On Windows its python.exe can stay locked for a moment after use, so retry."""
+    for attempt in range(10):
+        try:
+            shutil.rmtree(paths.VENV)
+            return
+        except FileNotFoundError:
+            return
+        except PermissionError:
+            if attempt == 9:
+                raise RuntimeError(f"could not remove the old venv at {paths.VENV}: a file is still in use; "
+                                   "close programs that use it, then run: arch.py setup --force") from None
+            time.sleep(0.5)
+
+
 def _make_venv() -> None:
     import importlib.util
     if importlib.util.find_spec("ensurepip") is None:
@@ -50,7 +65,10 @@ def _make_venv() -> None:
     log(f"[1/3] Python venv -> {paths.VENV}")
     paths.HOME.mkdir(parents=True, exist_ok=True)
     base = getattr(sys, "_base_executable", None) or sys.executable  # a venv's python cannot rebuild its own venv
-    if _run([base, "-m", "venv", "--clear", paths.VENV]) or not _has_pip(_venv_py()):
+    _remove_venv()
+    if _run([base, "-m", "venv", paths.VENV]):
+        raise RuntimeError(f"could not create the venv at {paths.VENV} (see the python error above)")
+    if not _has_pip(_venv_py()):
         raise RuntimeError(NO_PIP)
 
 

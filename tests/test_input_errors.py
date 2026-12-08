@@ -37,7 +37,7 @@ def test_bad_spec_is_one_line_error(tmp_path, case):
         assert line.startswith("error: ") and "\n" not in line, line
         for n in names:
             assert n in line, (n, line)
-    assert not (tmp_path / "x.png").exists()
+    assert not (tmp_path / "x.drawio.png").exists()
     with pytest.raises(SpecError):
         api.render(spec, tmp_path / "api")
 
@@ -47,6 +47,15 @@ def test_png_larger_than_the_cap_is_refused(tmp_path):
     res = cli("render", p, "-o", tmp_path / "x", "--scale", "2")
     assert res.returncode == 2 and "Traceback" not in res.stderr
     assert "--scale" in res.stderr and "20000" in res.stderr
+
+
+@pytest.mark.parametrize("bad", ["0", "-1", "nan", "inf", "abc"])
+def test_non_positive_scale_is_a_one_line_error(tmp_path, bad):
+    p = write(tmp_path, {"nodes": [A]})
+    res = cli("render", p, "-o", tmp_path / "x", "--scale=" + bad)
+    assert res.returncode == 2 and "Traceback" not in res.stderr
+    assert res.stderr.strip().splitlines()[-1].startswith("arch.py render: error: argument --scale"), res.stderr
+    assert not list(tmp_path.glob("x*"))
 
 
 def test_good_ids_and_member_groups_still_render(tmp_path):
@@ -62,7 +71,7 @@ def test_unknown_icon_is_a_check_error_but_still_renders(tmp_path):
     assert res.returncode == 1 and "Traceback" not in res.stderr
     assert "error [icon-missing]" in res.stdout and "'mystery'" in res.stdout and "nope-nothing" in res.stdout
     res = cli("render", p, "-o", tmp_path / "x")
-    assert res.returncode == 0 and (tmp_path / "x.png").exists()
+    assert res.returncode == 0 and (tmp_path / "x.drawio.png").exists()
     assert "icon-missing" in res.stdout
     r = api.render(yaml.safe_load(p.read_text(encoding="utf-8")), tmp_path / "api")
     assert [i["ids"] for i in r.errors] == [["mystery"]]

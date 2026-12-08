@@ -24,6 +24,16 @@ def _spec_error(e: SpecError) -> int:
     return 2
 
 
+def _positive_float(s: str) -> float:
+    try:
+        v = float(s)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{s!r} is not a number")
+    if not v > 0 or v == float("inf"):
+        raise argparse.ArgumentTypeError(f"must be a positive number, got {s}")
+    return v
+
+
 def cmd_render(a) -> int:
     out = a.output or Path(a.spec).with_suffix("")
     try:
@@ -94,10 +104,10 @@ def run(argv: list[str]) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("render", help="spec.yaml -> one png that opens as an editable draw.io diagram")
     r.add_argument("spec")
-    r.add_argument("-o", "--output", help="output path, e.g. out/web (writes out/web.png; a .png ending is fine)")
-    r.add_argument("--svg", action="store_true", help="also write a vector out/web.svg (editable in draw.io too)")
+    r.add_argument("-o", "--output", help="output path, e.g. out/web (writes out/web.drawio.png; a .png ending is fine)")
+    r.add_argument("--svg", action="store_true", help="also write a vector out/web.drawio.svg (editable in draw.io too)")
     r.add_argument("--theme", choices=["light", "dark"], help="override the spec's theme")
-    r.add_argument("--scale", type=float, default=2.0, help="PNG scale (default 2)")
+    r.add_argument("--scale", type=_positive_float, default=2.0, help="PNG scale, above 0 (default 2)")
     r.set_defaults(fn=cmd_render)
     c = sub.add_parser("check", help="lint the layout geometry")
     c.add_argument("spec")

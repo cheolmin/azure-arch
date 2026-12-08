@@ -21,7 +21,7 @@ def test_renders_one_file_clean(rendered, name):
     _, r = rendered[name]
     assert r.png and r.png.exists() and r.png.stat().st_size > 5000
     assert r.svg is None and r.drawio_text.startswith("<mxfile")
-    assert r.png.name == f"{name}.png"
+    assert r.png.name == f"{name}.drawio.png"
     assert r.warnings == []
     assert r.errors == [], r.errors
     assert [i for i in r.issues if i["severity"] == "warning"] == []

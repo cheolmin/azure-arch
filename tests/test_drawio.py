@@ -99,21 +99,21 @@ def test_png_and_svg_carry_the_same_drawio(tmp_path, name):
 
 def test_default_render_writes_exactly_one_png(tmp_path):
     r = api.render(EXAMPLES[0], tmp_path / "o" / "p")
-    assert sorted(f.name for f in (tmp_path / "o").iterdir()) == ["p.png"]
-    assert r.svg is None and r.png.name == "p.png"
+    assert sorted(f.name for f in (tmp_path / "o").iterdir()) == ["p.drawio.png"]
+    assert r.svg is None and r.png.name == "p.drawio.png"
     assert unquote(png_text_chunks(r.png.read_bytes())["mxfile"]) == r.drawio_text
 
 
 def test_svg_flag_adds_only_the_svg(tmp_path):
     api.render(EXAMPLES[0], tmp_path / "p", svg=True)
-    assert sorted(f.name for f in tmp_path.iterdir()) == ["p.png", "p.svg"]
+    assert sorted(f.name for f in tmp_path.iterdir()) == ["p.drawio.png", "p.drawio.svg"]
 
 
 @pytest.mark.parametrize("out", ["x.png", "x.drawio.png", "x.drawio", "x.svg", "x.drawio.svg", "x"])
 def test_out_endings_all_give_plain_png_name(tmp_path, out):
     r = api.render(EXAMPLES[0], tmp_path / out)
-    assert r.png.name == "x.png"
-    assert [f.name for f in tmp_path.iterdir()] == ["x.png"]
+    assert r.png.name == "x.drawio.png"
+    assert [f.name for f in tmp_path.iterdir()] == ["x.drawio.png"]
 
 
 def test_every_readme_image_opens_in_drawio():

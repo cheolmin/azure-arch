@@ -1,4 +1,5 @@
 """Setup repairs a broken runtime in AZURE_ARCH_HOME: no network, the icon download is stubbed."""
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -90,3 +91,23 @@ def test_python_without_ensurepip_gets_one_actionable_line(tmp_path):
     assert "Traceback" not in res.stderr
     lines = res.stderr.strip().splitlines()
     assert len(lines) == 1 and lines[0].startswith("error: ") and "python3-venv" in lines[0], res.stderr
+
+
+def test_locked_venv_is_retried_then_reported_as_in_use(home, monkeypatch):
+    venv_without_pip(home)
+    real, calls = shutil.rmtree, []
+
+    def flaky(p, *a, **k):
+        calls.append(p)
+        if len(calls) < 3:
+            raise PermissionError(5, "locked")
+        return real(p, *a, **k)
+
+    monkeypatch.setattr(shutil, "rmtree", flaky)
+    runtime._venv(False)
+    assert len(calls) >= 3 and runtime._has_pip(runtime._venv_py())
+    monkeypatch.setattr(runtime.time, "sleep", lambda s: None)
+    monkeypatch.setattr(shutil, "rmtree", lambda *a, **k: (_ for _ in ()).throw(PermissionError(5, "locked")))
+    with pytest.raises(RuntimeError) as e:
+        runtime._make_venv()
+    assert "still in use" in str(e.value) and "python3-venv" not in str(e.value)

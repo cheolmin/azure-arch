@@ -92,7 +92,7 @@ def out_base(out: Union[str, Path]) -> Path:
 def render(spec: Union[Diagram, dict, str, Path], out: Union[str, Path, None] = None, scale: float = 2.0,
            theme: Optional[str] = None, svg: bool = False) -> Result:
     """Render a spec. `out` is a path; a trailing .png/.svg/.drawio/.drawio.png/.drawio.svg is dropped. Writes
-    `<out>.png` with the draw.io diagram embedded (it opens as an editable diagram in draw.io), plus `<out>.svg`
+    `<out>.drawio.png` with the draw.io diagram embedded (it opens as an editable diagram in draw.io), plus `<out>.drawio.svg`
     with the same diagram when svg=True. `out=None` renders in memory only."""
     d = spec_mod.load(spec)
     if theme:
@@ -111,9 +111,9 @@ def render(spec: Union[Diagram, dict, str, Path], out: Union[str, Path, None] = 
             raise SpecError(f"the PNG would be {side:.0f} px wide (canvas x scale {scale:g}); the limit is "
                             f"{spec_mod.MAX_SIZE} px: lower --scale or size")
         base.parent.mkdir(parents=True, exist_ok=True)
-        res.png = base.with_name(base.name + ".png")
+        res.png = base.with_name(base.name + ".drawio.png")
         res.png.write_bytes(embed_png_text(svg_to_png(res.svg_text, scale), "mxfile", quote(res.drawio_text, safe="")))
         if svg:
-            res.svg = base.with_name(base.name + ".svg")
+            res.svg = base.with_name(base.name + ".drawio.svg")
             res.svg.write_text(res.svg_text, encoding="utf-8")
     return res
