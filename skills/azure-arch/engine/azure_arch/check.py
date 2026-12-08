@@ -7,10 +7,8 @@ Works on the Canvas elements (`canvas.elems`), so the lint reads what the pictur
 """
 from __future__ import annotations
 
-from typing import Optional
-
 from . import geom as G
-from .text import LINE_FACTOR, Para, measure_paras
+from .text import Para, measure_paras
 
 FILLED = {"box", "pill", "diamond", "decision", "rect", "round", "ellipse", "card", "step"}
 

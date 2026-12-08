@@ -14,7 +14,7 @@ from xml.sax.saxutils import quoteattr
 from . import geom as G
 from .canvas import Canvas, Elem
 from .check import ink_box
-from .text import font_families, wrap_lines
+from .text import wrap_lines
 
 FONT = "Segoe UI"
 
@@ -133,7 +133,6 @@ def to_drawio(cv: Canvas) -> str:
         if e.role == "group-label" and e.ref:
             glabels.setdefault(e.ref, []).append(e)
     gm = {g.id: g for g in d.groups}
-    nm = {n.id: n for n in d.nodes}
     doc = _Doc()
     abs_box: dict[str, list] = {}
 

@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import math
 import os
-import re
 import shutil
 import subprocess
 from collections import defaultdict
@@ -522,7 +521,7 @@ class Layout:
 
     def solids(self, nid):
         """Visible parts of a node: icon + label ink box for icon nodes (their bounding box is mostly empty)."""
-        n, v = self.nmap[nid], self.abs_nodes[nid]
+        n, v = self.nmap[nid], self.nodes[nid]
         if self.style(n) != "icon":
             return [v]
         x, y, w, h = v
@@ -564,17 +563,15 @@ class Layout:
 
     # ---- drawing
     def draw(self):
-        d, th, m, cv = self.d, self.th, self.m, self.cv
+        cv = self.cv
         self.place()
-        self.abs_nodes = self.nodes
-        self.abs_groups = self.groups
         self._draw_groups()
         self._draw_edges()
         self._draw_nodes()
         return cv
 
     def _draw_groups(self):
-        d, th, m, cv = self.d, self.th, self.m, self.cv
+        th, m, cv = self.th, self.m, self.cv
         for gid in sorted(self.groups, key=self._gdepth):
             g = self.gmap[gid]
             x, y, w, h = self.groups[gid]
@@ -660,7 +657,7 @@ class Layout:
 
     # ---- side labels
     def _place_labels(self):
-        d, th, m, cv = self.d, self.th, self.m, self.cv
+        th, m, cv = self.th, self.m, self.cv
         solids_ = [s_ for nid in self.nodes for s_ in self.solids(nid)] + [list(el.box) for el in cv.elems if el.role == "badge"]
         all_segs = [(p[i], p[i + 1]) for p, _, _ in self.drawn for i in range(len(p) - 1)]
         gdepth_ = {gid: self._gdepth(gid) for gid in self.groups}
@@ -726,7 +723,7 @@ class Layout:
                             yield dict(seg=si, f=f, side=side, align=al, box=bx_, base=base, t=(start + L * f) / total)
 
             def draw_label(text, which, c):
-                lw_, lh_, lines = _label_wh(text, m.ept)
+                _, _, lines = _label_wh(text, m.ept)
                 cx_, cy_ = c["box"][0] + c["box"][2] / 2, c["box"][1] + c["box"][3] / 2
                 inside = [gid for gid, gv in self.groups.items() if gv[0] <= cx_ <= gv[0] + gv[2] and gv[1] <= cy_ <= gv[1] + gv[3]]
                 lbg = (self._gfill(max(inside, key=lambda g_: gdepth_[g_])) if inside else None) or self.bg

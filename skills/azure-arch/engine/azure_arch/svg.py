@@ -4,7 +4,6 @@ from __future__ import annotations
 import math
 from xml.sax.saxutils import escape, quoteattr
 
-from . import theme as T
 from .canvas import Canvas, Elem
 from .text import LINE_FACTOR, char_width, cjk_family_css, font_family_css, metrics, script_runs, wrap_lines
 
