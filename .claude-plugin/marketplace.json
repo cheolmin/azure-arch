@@ -1,0 +1,12 @@
+{
+  "name": "azure-arch",
+  "owner": { "name": "cheolmin" },
+  "plugins": [
+    {
+      "name": "azure-arch",
+      "source": "./",
+      "description": "Draw Azure architecture diagrams as PNG, SVG and editable draw.io files from a YAML spec, in the style of AWS reference architectures",
+      "version": "0.1.0"
+    }
+  ]
+}
