@@ -1,0 +1,23 @@
+title: Streaming and batch data pipeline
+layout: grid
+groups:
+  - {id: region, label: Azure Korea Central, style: region}
+  - {id: ingest, label: Ingest, style: subnet, parent: region}
+  - {id: lake, label: Lake and warehouse, style: subnet, parent: region}
+nodes:
+  - {id: iot, label: Factory devices, icon: "fluent:building_factory", pos: [1, 1]}
+  - {id: erp, label: ERP system, icon: "fluent:database", pos: [1, 3]}
+  - {id: eh, icon: "azure:event-hubs", sub: Telemetry stream, group: ingest, pos: [2, 1]}
+  - {id: adf, icon: "azure:data-factory", sub: Nightly copy, group: ingest, pos: [2, 3]}
+  - {id: asa, icon: "azure:stream-analytics-jobs", sub: Windowed aggregates, pos: [3, 1]}
+  - {id: adls, icon: "azure:storage-accounts", label: Data Lake Storage, sub: Raw and curated, group: lake, pos: [4, 2]}
+  - {id: syn, icon: "azure:synapse", sub: Serving SQL pool, group: lake, pos: [5, 2]}
+  - {id: pbi, icon: "azure:power-bi-embedded", sub: Dashboards, pos: [6, 2]}
+edges:
+  - {from: iot, to: eh, label: JSON events}
+  - {from: erp, to: adf, label: Table extracts}
+  - {from: eh, to: asa, label: Event stream}
+  - {from: asa, to: adls, label: Aggregated rows}
+  - {from: adf, to: adls, label: Parquet files}
+  - {from: adls, to: syn, label: External tables}
+  - {from: syn, to: pbi, label: SQL queries, back: Result sets}

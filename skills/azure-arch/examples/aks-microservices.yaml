@@ -1,0 +1,26 @@
+title: AKS microservices
+layout: grid
+groups:
+  - {id: region, label: Azure Korea Central, style: region}
+  - {id: vnet, label: VNet 10.0.0.0/16, style: vnet, parent: region}
+  - {id: aks-sn, label: AKS subnet, style: subnet, parent: vnet}
+  - {id: pe-sn, label: Private endpoint subnet, style: subnet, parent: vnet}
+nodes:
+  - {id: users, label: Mobile and web users, icon: "fluent:people", pos: [1, 2]}
+  - {id: afd, icon: "azure:front-door", sub: Global entry and WAF, pos: [2, 2]}
+  - {id: apim, icon: "azure:api-management-services", sub: API gateway, group: vnet, pos: [3, 2]}
+  - {id: aks, icon: "azure:kubernetes-services", sub: "Order, cart, catalog pods", group: aks-sn, pos: [4, 2]}
+  - {id: acr, icon: "azure:container-registries", sub: Container images, pos: [4, 1]}
+  - {id: cosmos, icon: "azure:cosmos-db", sub: Catalog and cart, group: pe-sn, pos: [5, 1]}
+  - {id: sb, icon: "azure:service-bus", sub: Order events, group: pe-sn, pos: [5, 2]}
+  - {id: kv, icon: "azure:key-vaults", sub: Secrets, group: pe-sn, pos: [5, 3]}
+  - {id: ai, icon: "azure:application-insights", sub: Traces and metrics, pos: [4, 3]}
+edges:
+  - {from: users, to: afd, label: HTTPS request, back: JSON response}
+  - {from: afd, to: apim, label: Filtered request}
+  - {from: apim, to: aks, label: Routed API call, back: Reply}
+  - {from: acr, to: aks, label: Image pull, style: dashed}
+  - {from: aks, to: cosmos, label: Read and write items, exit: right, enter: left}
+  - {from: aks, to: sb, label: Publish order event}
+  - {from: aks, to: kv, label: Get secret, style: dashed, exit: right, enter: left}
+  - {from: aks, to: ai, label: Telemetry, style: dashed}
