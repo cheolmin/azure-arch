@@ -17,7 +17,7 @@ It works in GitHub Copilot CLI and Claude Code. The output is one PNG file, and 
 | **What flows on each line** | What goes out (`label`) and what comes back (`back`) beside each line, clear of lines, boxes and other text |
 | **Editable output** | One `x.drawio.png` is both an image and a draw.io diagram. Paste it into a document, or open it in draw.io and edit it |
 | **Same result every time** | The AI writes only the YAML spec. The engine does the layout, the line routes and the check. The same spec always gives the same picture |
-| **Automatic check** | Finds overlapping boxes, lines through boxes, text on frames, icons without a name and pictures that are too long, so the AI draws again |
+| **Automatic check** | Finds overlapping boxes, lines through boxes, text on frames, icons without a name and pictures longer than 3.5:1, so the AI draws again |
 
 ## Get started
 
