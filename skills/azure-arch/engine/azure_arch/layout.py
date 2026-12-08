@@ -876,7 +876,7 @@ def _finish(d: Diagram, th: T.Theme, lay: Layout):
         offy = pad + title_h - y0
         title_x = pad
     cv.shift(offx, offy)
-    cv.width, cv.height = round(W, 1), round(H, 1)
+    cv.width, cv.height = float(math.ceil(W)), float(math.ceil(H))  # whole px: PNG size = canvas x scale exactly
     if d.title:
         t = cv.text(title_x, pad, max(title_w + 8, 40), 30, P(d.title, 20, color=th.text, bold=True), valign="middle",
                     role="title", bg=th.bg)

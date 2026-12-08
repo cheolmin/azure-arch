@@ -173,6 +173,26 @@ def test_korean_service_name_renders_bold(tmp_path):
     assert ink(r.png.read_bytes()) > ink(only_regular) * 1.2
 
 
+def test_mixed_script_bold_keeps_latin_bold(tmp_path):
+    """In a bold line that mixes Latin and Hangul, the Latin part stays bold. Reference: the same diagram title
+    with only Latin text. The Latin word must carry the same ink in both."""
+    import io
+    from PIL import Image
+    from azure_arch import text
+    if not text.font_file("cjk", True):
+        import pytest
+        pytest.skip("no CJK bold font on this machine")
+
+    def latin_ink(title):
+        r = api.render({"title": title, "nodes": [{"id": "a", "icon": "azure:app-services"}]}, tmp_path / "t", scale=2)
+        t = next(e for e in r.elements if e.role == "title")
+        w = text.char_width("Microsoft", t.paras[0]["px"], True)
+        x, y, _, h = [v * 2 for v in t.box]
+        im = Image.open(io.BytesIO(r.png.read_bytes())).convert("L").crop((int(x), int(y), int(x + w * 2), int(y + h)))
+        return sum(1 for px in im.get_flattened_data() if px < 128)
+    assert latin_ink("Microsoft 연계") >= latin_ink("Microsoft only") * 0.95
+
+
 def test_cli_render_check_icons_doctor(tmp_path):
     ex = SKILL / "examples" / "foundry-mlops.yaml"
     res = cli("render", ex, "-o", tmp_path / "o" / "f.png", "--svg", "--scale", "1", cwd=tmp_path)

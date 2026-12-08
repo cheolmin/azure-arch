@@ -6,7 +6,7 @@ what comes out. The output is one PNG file, and you can open it in draw.io and e
 The AI writes only the spec. The engine does the layout, the line routes and the check, and gives the same result
 every time.
 
-**Current release: v0.2.0**
+**Current release: v0.2.1**
 
 [한국어](README.md) · [Spec reference](skills/azure-arch/references/spec.md) ·
 [Icons](skills/azure-arch/references/icons.md)
