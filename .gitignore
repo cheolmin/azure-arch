@@ -1,0 +1,6 @@
+.audit/
+__pycache__/
+*.pyc
+.venv/
+out/
+.pytest_cache/
