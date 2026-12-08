@@ -280,7 +280,9 @@ def test_tall_picture_is_linted_and_a_balanced_one_is_not(tmp_path):
     def column(n):
         return {"nodes": [{"id": f"n{i}", "icon": "azure:app-services", "pos": [1, i + 1]} for i in range(n)],
                 "edges": [{"from": f"n{i}", "to": f"n{i + 1}", "label": "call"} for i in range(n - 1)]}
-    rules = lambda spec: [i["rule"] for i in api.analyze(spec)[1]]
+    def rules(spec):
+        return [i["rule"] for i in api.analyze(spec)[1]]
+
     assert "canvas-aspect" in rules(column(8))
     assert "canvas-aspect" not in rules(column(3))
 
