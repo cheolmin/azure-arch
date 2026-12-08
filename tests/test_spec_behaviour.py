@@ -307,3 +307,13 @@ def test_aspect_rule_survives_a_zero_height_canvas():
 def test_examples_are_not_flagged_for_aspect(rendered):
     for name, (_, r) in rendered.items():
         assert [i for i in r.issues if i["rule"] == "canvas-aspect"] == [], name
+
+
+def test_yaml_samples_in_the_docs_pass_check():
+    """The spec samples in the docs are what a model copies first; each must render with no issue."""
+    docs = [SKILL / "references" / "spec.md", SKILL.parent.parent / "README.md", SKILL.parent.parent / "README_en.md"]
+    blocks = [(d.name, b) for d in docs for b in re.findall(r"```yaml\n(.*?)```", d.read_text(encoding="utf-8"), re.S)]
+    assert blocks
+    for name, b in blocks:
+        _, issues = api.analyze(yaml.safe_load(b))
+        assert issues == [], (name, b[:40], [i["rule"] for i in issues])

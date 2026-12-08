@@ -55,7 +55,7 @@ def lint(d: Diagram, cv: Canvas) -> list[dict]:
         issues.append(check_mod._issue("warning", "canvas-aspect",
                                        f"the picture is {cv.width:.0f} x {cv.height:.0f} px (ratio {ratio:.1f}:1); "
                                        f"it gets tiny text in a document or slide",
-                                       fix="use layout: grid and wrap the flow into more rows or columns with `pos`; drop `w` and shorten `sub` to one short line"))
+                                       fix="use layout: grid and wrap the flow into more rows or columns with `pos`; drop `w`, shorten `sub` to one short line, and remove old `exit`/`enter` on moved lines"))
     return issues
 
 

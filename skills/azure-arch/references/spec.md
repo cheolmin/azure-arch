@@ -176,13 +176,13 @@ picture.
 | `edge-gap` | warning | A line stops before its box. | Set `exit` and `enter`, or change `pos`. |
 | `edge-diagonal` | warning | A line mixes diagonal and right-angle pieces. | Use `route: orthogonal`. |
 | `edge-jog` | warning | A step of less than 10 px in a line. | Put the two boxes on the same row or column. |
-| `edge-detour` | warning | A line has more than 4 bends. | Put the boxes in line, or use `layout: auto`. |
+| `edge-detour` | warning | A line has more than 4 bends. | Put the boxes in the same row or column, or set `exit` and `enter`. |
 | `edge-crossing` | warning | Lines cross. | Change the order of the nodes. |
 | `label-on-frame` | warning | An edge label covers a frame line. | Shorten the label, or move it into the node `sub`. |
 | `label-over-node` | warning | An edge label sits on a box. | Shorten the label, or make the straight piece of line longer. |
 | `icon-label` | warning | The text under an `azure:` icon is a role, not the service name. | Set `label` to the service, or leave it out. Move the role to `sub`. |
 | `edge-no-label` | warning | A line does not say what flows on it. | Set `label` (what goes from `from` to `to`) and, for a reply, `back`. |
-| `canvas-aspect` | warning | The picture is wider than 3.5:1 or taller than 1:3.5. Its text gets tiny in a document or slide. | Use `layout: grid` and wrap the flow into more rows or columns with `pos`. Drop `w`. Shorten `sub` to one short line. |
+| `canvas-aspect` | warning | The picture is wider than 3.5:1 or taller than 1:3.5. Its text gets tiny in a document or slide. | Use `layout: grid` and wrap the flow into more rows or columns with `pos`. Drop `w`. Shorten `sub` to one short line. Remove old `exit` and `enter` on moved lines. |
 
 ## Example: hub and spoke
 

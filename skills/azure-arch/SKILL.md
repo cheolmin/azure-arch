@@ -9,7 +9,7 @@ description: |
   "architecture diagram", "Azure diagram", "reference architecture", "draw.io".
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.2"
 ---
 
 # azure-arch
@@ -48,9 +48,9 @@ The first call sets up `~/.azure-arch`: Python packages, the Azure icon set and 
    line or a frame, that the frames nest as intended, and that the flow reads in one direction.
 5. Fix the YAML, not the image, and render again. Repeat until the picture is clean.
 6. Run `arch.py check spec.yaml`. Fix every error and every warning that is a real defect. When `canvas-aspect`
-   shows, use `layout: grid`, wrap the flow into more rows with `pos`, drop `w` and shorten `sub`. Then run `check`
-   again until it is gone.
-7. Report the three output paths, the spec path and any warnings you left, with the reason for each.
+   shows, use `layout: grid`, wrap the flow into more rows with `pos`, drop `w` and shorten `sub`. Remove the old `exit` and
+   `enter` of the lines you moved. Then run `check` again until it is gone.
+7. Report the output path (`out/<name>.drawio.png`, and `.drawio.svg` with `--svg`), the spec path and any warnings you left, with the reason for each.
 
 ## Drawing rules
 
