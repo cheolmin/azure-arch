@@ -34,8 +34,12 @@ class Result:
         return self.canvas.elems if self.canvas else []
 
 
+MAX_ASPECT = 3.0
+
+
 def lint(d: Diagram, cv: Canvas) -> list[dict]:
-    """Geometry lint, plus the spec rules: every icon exists and every line says what flows on it."""
+    """Geometry lint, plus the spec rules: every icon exists, every line says what flows on it, and the picture is not
+    wider or taller than 3:1."""
     issues = check_mod.check_elems(cv.elems, (cv.width, cv.height))
     for el in cv.elems:
         if el.role == "icon-missing":
@@ -46,6 +50,12 @@ def lint(d: Diagram, cv: Canvas) -> list[dict]:
         if not e.label:
             issues.append(check_mod._issue("warning", "edge-no-label", f"line {e.src}->{e.dst} does not say what flows on it",
                                            [f"{e.src}->{e.dst}"], "label: what goes from `from` to `to`; back: what returns"))
+    ratio = cv.width / cv.height
+    if ratio > MAX_ASPECT or ratio < 1 / MAX_ASPECT:
+        issues.append(check_mod._issue("warning", "canvas-aspect",
+                                       f"the picture is {cv.width:.0f} x {cv.height:.0f} px (ratio {ratio:.1f}:1); "
+                                       f"it gets tiny text in a document or slide",
+                                       fix="wrap the flow into more rows or columns, and shorten `sub` to one short line"))
     return issues
 
 

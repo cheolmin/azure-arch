@@ -261,3 +261,30 @@ def test_explicit_size_is_respected(tmp_path):
     r = api.render(spec, tmp_path / "t")
     assert (r.canvas.width, r.canvas.height) == (900, 500)
     assert r.errors == []
+
+
+WIDE = SKILL.parent.parent / "tests" / "fixtures" / "copilot-wide-mlops.yaml"
+
+
+def test_very_wide_picture_is_linted_with_ratio_and_fix(tmp_path):
+    """A model-written spec drew 7 columns of two-line `sub` text: 5.4:1, tiny text on a slide."""
+    r = api.render(WIDE, tmp_path / "t")
+    hits = [i for i in r.issues if i["rule"] == "canvas-aspect"]
+    assert len(hits) == 1 and hits[0]["severity"] == "warning"
+    assert "5.4:1" in hits[0]["message"] and "rows" in hits[0]["fix"] and "sub" in hits[0]["fix"]
+    out = cli("check", WIDE)
+    assert "[canvas-aspect]" in out.stdout and out.returncode == 0, out.stdout + out.stderr
+
+
+def test_tall_picture_is_linted_and_a_balanced_one_is_not(tmp_path):
+    def column(n):
+        return {"nodes": [{"id": f"n{i}", "icon": "azure:app-services", "pos": [1, i + 1]} for i in range(n)],
+                "edges": [{"from": f"n{i}", "to": f"n{i + 1}", "label": "call"} for i in range(n - 1)]}
+    rules = lambda spec: [i["rule"] for i in api.analyze(spec)[1]]
+    assert "canvas-aspect" in rules(column(8))
+    assert "canvas-aspect" not in rules(column(3))
+
+
+def test_examples_are_not_flagged_for_aspect(rendered):
+    for name, (_, r) in rendered.items():
+        assert [i for i in r.issues if i["rule"] == "canvas-aspect"] == [], name

@@ -1,0 +1,89 @@
+title: "Microsoft Foundry 연계 MLOps | 데이터 준비 → 학습 → 배포 → 모니터링 → 재학습"
+theme: light
+layout: grid
+padding: 36
+icon_size: 48
+label_size: 14
+edge_label_size: 12
+layer_spacing: 100
+node_spacing: 48
+groups:
+  - {id: data-stage, label: "데이터 준비", style: step, step: "①"}
+  - {id: train-stage, label: "학습", style: step, step: "②"}
+  - {id: eval-stage, label: "평가 및 모델 등록", style: step, step: "③"}
+  - {id: deploy-stage, label: "배포 및 추론", style: step, step: "④"}
+  - {id: monitor-stage, label: "운영 모니터링", style: step, step: "⑤"}
+  - {id: retrain-stage, label: "재학습 및 재승인", style: step, step: "⑥"}
+nodes:
+  - id: lake
+    icon: "azure:storage-accounts"
+    label: Azure Data Lake Storage
+    sub: "원천 데이터 · 운영 피드백 · 정답\n원본/정제 영역 및 데이터 버전 관리"
+    group: data-stage
+    pos: [1, 1]
+    w: 230
+  - id: prep
+    icon: "azure:data-factories"
+    sub: "수집 · 정제 · 품질 검증\n피처 생성 및 train/validation/test 분리"
+    group: data-stage
+    pos: [2, 1]
+    w: 250
+  - id: train
+    icon: "azure:azure-machine-learning"
+    sub: "Pipelines · CPU/GPU 학습 · 튜닝\nMLflow 실험 및 코드/환경/데이터 추적"
+    group: train-stage
+    pos: [3, 1]
+    w: 260
+  - id: foundry
+    icon: "azure:ai-foundry"
+    sub: "Foundry 프로젝트: 모델 비교·평가\n작업별 품질/안전성 평가기 연계"
+    group: eval-stage
+    pos: [4, 1]
+    w: 250
+  - id: registry
+    icon: "azure:azure-machine-learning"
+    sub: "Model Registry: 모델·환경 버전\n성능·안전성·책임 AI 기준 및 승인"
+    group: eval-stage
+    pos: [5, 1]
+    w: 245
+  - id: endpoint
+    icon: "azure:azure-machine-learning"
+    sub: "Managed Online Endpoint\n단계적 트래픽 전환 · 이전 버전 롤백"
+    group: deploy-stage
+    pos: [6, 1]
+    w: 250
+  - id: app
+    icon: "azure:app-services"
+    sub: "업무 애플리케이션\n추론 API 호출 및 사용자 피드백 수집"
+    group: deploy-stage
+    pos: [7, 1]
+    w: 245
+  - id: monitor
+    icon: "azure:monitor"
+    sub: "Application Insights: 지연·오류·비용\nAzure ML: 드리프트·정답 기반 성능"
+    group: monitor-stage
+    pos: [6, 2]
+    w: 270
+  - id: trigger
+    icon: "azure:logic-apps"
+    sub: "성능 저하·드리프트 알림 또는 일정\n이벤트 중복 방지 · 실행 조건 검증"
+    pos: [4, 2]
+    w: 255
+  - id: cicd
+    icon: "azure:azure-devops"
+    sub: "Git · CI/CD · IaC · 승인 게이트\n최신 데이터로 재학습 → 평가 → 재배포"
+    group: retrain-stage
+    pos: [2, 2]
+    w: 270
+edges:
+  - {from: lake, to: prep, label: "수집 데이터", exit: right, enter: left}
+  - {from: prep, to: train, label: "검증된 데이터", exit: right, enter: left}
+  - {from: train, to: foundry, label: "후보 모델·평가셋", exit: right, enter: left}
+  - {from: foundry, to: registry, label: "기준 통과 모델", exit: right, enter: left}
+  - {from: registry, to: endpoint, label: "승인된 버전", exit: right, enter: left}
+  - {from: endpoint, to: app, label: "추론 결과", back: "HTTPS 요청", exit: right, enter: left}
+  - {from: endpoint, to: monitor, label: "운영 로그·예측", exit: bottom, enter: top}
+  - {from: monitor, to: trigger, label: "임계치 초과 알림", style: dashed, exit: left, enter: right}
+  - {from: foundry, to: trigger, label: "평가 실패", style: dashed, exit: bottom, enter: top}
+  - {from: trigger, to: cicd, label: "재학습 요청", style: dashed, exit: left, enter: right}
+  - {from: cicd, to: prep, label: "파이프라인 실행", style: dashed, exit: top, enter: bottom}
