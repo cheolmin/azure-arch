@@ -82,10 +82,24 @@ class Diagram(M):
     edges: list[Edge] = []
 
 
+MAX_SIZE = 20000  # px a side; larger pixmaps fail in resvg or take minutes
+
+
+def _bad_id(i: str) -> bool:
+    """draw.io uses cells '0' and '1' as roots; line cells are '<from>-><to>' and '<line>:<label>'."""
+    return i in ("0", "1") or "->" in i or ":" in i
+
+
 def _check_refs(d: Diagram) -> None:
+    if not d.nodes:
+        raise SpecError("nodes: the list is empty; add at least one node")
     nids = [n.id for n in d.nodes]
     gids = [g.id for g in d.groups]
     for kind, ids in (("node", nids), ("group", gids)):
+        bad = next((i for i in ids if _bad_id(i)), None)
+        if bad is not None:
+            raise SpecError(f"{kind} id '{bad}' is not allowed: '0' and '1' are draw.io root cells and '->' and ':' "
+                            "mark line ids; use letters, digits and hyphens")
         dup = {i for i in ids if ids.count(i) > 1}
         if dup:
             raise SpecError(f"duplicate {kind} id '{sorted(dup)[0]}'")
@@ -107,16 +121,33 @@ def _check_refs(d: Diagram) -> None:
                 raise SpecError(f"group '{g.id}' is its own ancestor (parent loop)")
             seen.add(cur)
             cur = gm[cur].parent
+    filled: set[str] = set()
+    for start in [n.group for n in d.nodes] + [g.id for g in d.groups if g.box]:
+        cur = start  # a member fills its group and every group above it
+        while cur:
+            filled.add(cur)
+            cur = gm[cur].parent
     for e in d.edges:
         for k in (e.src, e.dst):
             if k not in known:
                 raise SpecError(f"edge {e.src} -> {e.dst} refers to unknown node/group '{k}'")
+            if k in gset and k not in filled:
+                raise SpecError(f"edge {e.src} -> {e.dst}: group '{k}' has no nodes; put a node in it "
+                                f"(group: {k}) or point the edge at a node")
+        if e.src == e.dst:
+            raise SpecError(f"edge {e.src} -> {e.dst} starts and ends at '{e.src}'; point it at another node")
     if d.layout == "manual":
         for n in d.nodes:
-            if not n.pos or len(n.pos) < 2:
+            if not n.pos or len(n.pos) != 2:
                 raise SpecError(f"layout manual needs pos [x, y] on node '{n.id}'")
+    if d.layout == "grid":
+        for n in d.nodes:
+            if n.pos is not None and (len(n.pos) != 2 or min(n.pos) < 1):
+                raise SpecError(f"node '{n.id}': pos {n.pos} must be [col, row], two numbers of 1 or more")
     if d.size is not None and (len(d.size) != 2 or min(d.size) <= 0):
         raise SpecError("size must be [width, height] in px")
+    if d.size is not None and max(d.size) > MAX_SIZE:
+        raise SpecError(f"size {d.size} is too large: each side must be at most {MAX_SIZE} px")
 
 
 def parse(data: dict) -> Diagram:

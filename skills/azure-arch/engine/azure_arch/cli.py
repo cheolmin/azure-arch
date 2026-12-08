@@ -19,6 +19,11 @@ def _print_report(res, spec_name: str) -> None:
         print(f"{i['severity']} [{i['rule']}] {i['message']}{fix}")
 
 
+def _spec_error(e: SpecError) -> int:
+    print("error: " + " ".join(str(e).split()), file=sys.stderr)
+    return 2
+
+
 def cmd_render(a) -> int:
     base = Path(a.output) if a.output else Path(a.spec).with_suffix("")
     if a.output and base.suffix.lower() in (".png", ".svg", ".drawio"):
@@ -29,8 +34,7 @@ def cmd_render(a) -> int:
     try:
         res = render_mod.render(a.spec, base, fmt=fmt, scale=a.scale, theme=a.theme, drawio=not a.no_drawio)
     except SpecError as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 2
+        return _spec_error(e)
     _print_report(res, a.spec)
     for p in (res.png, res.svg, res.drawio):
         if p:
@@ -42,8 +46,7 @@ def cmd_check(a) -> int:
     try:
         cv, issues = render_mod.analyze(a.spec)
     except SpecError as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 2
+        return _spec_error(e)
     for w in cv.warnings:
         print(f"warning: {w}")
     for i in issues:
