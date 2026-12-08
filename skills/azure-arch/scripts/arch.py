@@ -36,7 +36,10 @@ def _reexec(argv: list[str]) -> None:
 def _run_setup(force: bool) -> None:
     sys.path.insert(0, str(ENGINE))
     from azure_arch import runtime  # stdlib only
-    runtime.ensure(force)
+    try:
+        runtime.ensure(force)
+    except RuntimeError as e:
+        sys.exit(f"error: {e}")
 
 
 def main(argv: list[str]) -> int:

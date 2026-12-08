@@ -35,8 +35,13 @@ class Result:
 
 
 def lint(d: Diagram, cv: Canvas) -> list[dict]:
-    """Geometry lint plus the spec rule that every line says what flows on it."""
+    """Geometry lint, plus the spec rules: every icon exists and every line says what flows on it."""
     issues = check_mod.check_elems(cv.elems, (cv.width, cv.height))
+    for el in cv.elems:
+        if el.role == "icon-missing":
+            owner = (el.ref or "").removeprefix("badge-")
+            issues.append(check_mod._issue("error", "icon-missing", f"icon {el.icon} on '{owner}' does not exist",
+                                           [owner], "find the name with: arch.py icons <words>"))
     for e in d.edges:
         if not e.label:
             issues.append(check_mod._issue("warning", "edge-no-label", f"line {e.src}->{e.dst} does not say what flows on it",
@@ -101,6 +106,10 @@ def render(spec: Union[Diagram, dict, str, Path], out: Union[str, Path, None] = 
     res.svg_text = svg_mod.to_svg(cv, res.drawio_text)
     if out is not None:
         base = out_base(out)
+        side = max(cv.width, cv.height) * scale
+        if side > spec_mod.MAX_SIZE:
+            raise SpecError(f"the PNG would be {side:.0f} px wide (canvas x scale {scale:g}); the limit is "
+                            f"{spec_mod.MAX_SIZE} px: lower --scale or size")
         base.parent.mkdir(parents=True, exist_ok=True)
         res.png = base.with_name(base.name + ".png")
         res.png.write_bytes(embed_png_text(svg_to_png(res.svg_text, scale), "mxfile", quote(res.drawio_text, safe="")))
