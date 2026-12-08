@@ -1,5 +1,5 @@
 """azure-arch: draw Azure architecture diagrams (PNG, SVG, draw.io) from a YAML spec."""
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def __getattr__(name):  # lazy: runtime.py (setup) must import without the third-party packages

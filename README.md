@@ -4,7 +4,7 @@ YAML 스펙으로 Azure 아키텍처 도표를 그리는 Agent Skill입니다. �
 아이콘 밑에 서비스 이름이 있고, 선 옆에 무엇이 오가는지 씁니다. 결과는 PNG 파일 하나이고, draw.io에서 바로 열어 고칠 수 있습니다.
 Claude Code와 GitHub Copilot CLI에서 씁니다. AI는 스펙만 쓰고, 배치·선 경로·검사는 엔진이 항상 같은 결과로 처리합니다.
 
-**현재 릴리스: v0.1.0**
+**현재 릴리스: v0.2.0**
 
 [English](README_en.md) · [스펙 참조](skills/azure-arch/references/spec.md) ·
 [아이콘](skills/azure-arch/references/icons.md)
