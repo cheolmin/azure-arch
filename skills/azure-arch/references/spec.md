@@ -2,7 +2,7 @@
 
 One YAML file describes one diagram. It has top-level `Diagram` fields and three lists: `nodes`, `groups` and
 `edges`. The engine reads the file once, lays the diagram out once, and draws the same layout into the PNG, the SVG
-and the draw.io file.
+and the draw.io diagram.
 
 Sizes are in px at scale 1. Font sizes are in px. The PNG is rendered at 2x.
 

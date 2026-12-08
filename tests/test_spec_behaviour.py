@@ -93,7 +93,7 @@ def test_unknown_edge_endpoint_fails_clearly(tmp_path):
     res = cli("render", p, "-o", tmp_path / "x")
     assert res.returncode != 0
     assert "ghost" in res.stderr
-    assert not (tmp_path / "x.drawio.png").exists()
+    assert not (tmp_path / "x.png").exists()
     res = cli("check", p)
     assert res.returncode != 0 and "ghost" in res.stderr
 
@@ -106,7 +106,7 @@ def test_unknown_icon_warns_and_draws_placeholder(tmp_path):
     assert r.png.exists()
     res = cli("render", write(tmp_path, spec), "-o", tmp_path / "cli")
     assert res.returncode == 0 and "no-such-service-xyz" in res.stdout
-    assert (tmp_path / "cli.drawio.png").exists()
+    assert (tmp_path / "cli.png").exists()
 
 
 def test_korean_labels_render(tmp_path):
@@ -175,10 +175,12 @@ def test_korean_service_name_renders_bold(tmp_path):
 
 def test_cli_render_check_icons_doctor(tmp_path):
     ex = SKILL / "examples" / "foundry-mlops.yaml"
-    res = cli("render", ex, "-o", tmp_path / "o" / "f", "--no-drawio", "--scale", "1", cwd=tmp_path)
+    res = cli("render", ex, "-o", tmp_path / "o" / "f.png", "--svg", "--scale", "1", cwd=tmp_path)
     assert res.returncode == 0, res.stderr
-    assert (tmp_path / "o" / "f.png").exists() and (tmp_path / "o" / "f.svg").exists()
-    assert not (tmp_path / "o" / "f.drawio").exists()
+    assert sorted(f.name for f in (tmp_path / "o").iterdir()) == ["f.png", "f.svg"]
+    assert res.stdout.count("wrote ") == 2 and "f.png" in res.stdout
+    res = cli("render", ex, "-o", tmp_path / "p" / "g", "--scale", "1", cwd=tmp_path)
+    assert [f.name for f in (tmp_path / "p").iterdir()] == ["g.png"]
     res = cli("check", ex, cwd=tmp_path)
     assert res.returncode == 0 and "0 error" in res.stdout
     res = cli("icons", "front door", cwd=tmp_path)

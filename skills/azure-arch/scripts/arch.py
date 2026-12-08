@@ -43,7 +43,7 @@ def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
     if cmd in ("", "-h", "--help", "help"):
         print(__doc__)
-        print("usage:\n  arch.py render <spec.yaml> -o out/name [--theme light|dark] [--scale 2] [--no-drawio] [--svg-only]\n"
+        print("usage:\n  arch.py render <spec.yaml> -o out/name [--svg] [--theme light|dark] [--scale 2]\n"
               "  arch.py check <spec.yaml>\n  arch.py icons <query>\n  arch.py setup [--force]\n  arch.py doctor")
         return 0
     if cmd == "setup":

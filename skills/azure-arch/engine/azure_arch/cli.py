@@ -20,19 +20,14 @@ def _print_report(res, spec_name: str) -> None:
 
 
 def cmd_render(a) -> int:
-    base = Path(a.output) if a.output else Path(a.spec).with_suffix("")
-    if a.output and base.suffix.lower() in (".png", ".svg", ".drawio"):
-        base = base.with_suffix("")
-        if base.suffix.lower() == ".drawio":
-            base = base.with_suffix("")
-    fmt = ("svg",) if a.svg_only else ("png", "svg")
+    out = a.output or Path(a.spec).with_suffix("")
     try:
-        res = render_mod.render(a.spec, base, fmt=fmt, scale=a.scale, theme=a.theme, drawio=not a.no_drawio)
+        res = render_mod.render(a.spec, out, scale=a.scale, theme=a.theme, svg=a.svg)
     except SpecError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     _print_report(res, a.spec)
-    for p in (res.png, res.svg, res.drawio):
+    for p in (res.png, res.svg):
         if p:
             print(f"wrote {p}")
     return 0
@@ -94,14 +89,12 @@ def cmd_doctor(a) -> int:
 def run(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="arch.py", description="Draw Azure architecture diagrams from a YAML spec.")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("render", help="spec.yaml -> png + svg + drawio")
+    r = sub.add_parser("render", help="spec.yaml -> one png that opens as an editable draw.io diagram")
     r.add_argument("spec")
-    r.add_argument("-o", "--output", help="output path prefix, e.g. out/web (no extension)")
+    r.add_argument("-o", "--output", help="output path, e.g. out/web (writes out/web.png; a .png ending is fine)")
+    r.add_argument("--svg", action="store_true", help="also write a vector out/web.svg (editable in draw.io too)")
     r.add_argument("--theme", choices=["light", "dark"], help="override the spec's theme")
     r.add_argument("--scale", type=float, default=2.0, help="PNG scale (default 2)")
-    r.add_argument("--no-drawio", action="store_true", help="plain png/svg without the embedded draw.io data")
-    r.add_argument("--svg-only", action="store_true", help="skip the PNG")
-    r.add_argument("--svg", action="store_true", help=argparse.SUPPRESS)  # svg is always written
     r.set_defaults(fn=cmd_render)
     c = sub.add_parser("check", help="lint the layout geometry")
     c.add_argument("spec")

@@ -17,12 +17,11 @@ def test_expected_examples_exist():
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_renders_all_files_clean(rendered, name):
+def test_renders_one_file_clean(rendered, name):
     _, r = rendered[name]
     assert r.png and r.png.exists() and r.png.stat().st_size > 5000
-    assert r.svg and r.svg.exists()
-    assert r.drawio and r.drawio.exists()
-    assert r.png.name == f"{name}.drawio.png" and r.svg.name == f"{name}.drawio.svg"
+    assert r.svg is None and r.drawio_text.startswith("<mxfile")
+    assert r.png.name == f"{name}.png"
     assert r.warnings == []
     assert r.errors == [], r.errors
     assert [i for i in r.issues if i["severity"] == "warning"] == []

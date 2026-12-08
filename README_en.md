@@ -2,7 +2,7 @@
 
 azure-arch is an Agent Skill that draws Azure architecture diagrams from a YAML spec. The result looks like an AWS
 reference architecture. The service name sits under each icon, and the text beside each line says what goes in and
-what comes out. You can open every output file in draw.io and edit it. It works in Claude Code and GitHub Copilot CLI.
+what comes out. The output is one PNG file, and you can open it in draw.io and edit it. It works in Claude Code and GitHub Copilot CLI.
 The AI writes only the spec. The engine does the layout, the line routes and the check, and gives the same result
 every time.
 
@@ -19,8 +19,8 @@ every time.
   The engine keeps the text clear of lines, boxes, frames and other text.
 - Nested frames: region › VNet › subnet, availability zones (dashed), on-premises sites and step boxes. Each frame
   has a badge icon in its top-left corner.
-- Editable output in three files: `x.drawio.png`, `x.drawio.svg` and `x.drawio`. The PNG and the SVG carry the draw.io diagram
-  inside, so draw.io opens them for editing.
+- Editable output in one file: `x.png`. Paste it anywhere as an image. It carries the draw.io diagram inside, so
+  draw.io opens it for editing. Add `--svg` for a vector `x.svg` that is also editable.
 - The draw.io cell ids are the YAML ids. You can compare a hand-edited file with a new render by id.
 - Three layouts: `grid` (cell positions, the default), `auto` (ELK auto layout) and `manual` (px coordinates).
 - Automatic check: overlapping boxes, lines through boxes, text on frames, crossings and icons without a service
@@ -118,7 +118,7 @@ The skill follows these steps:
 1. It asks only for what is missing (save location, theme). It does not ask again for what you said.
 2. It picks the services and flows and writes the YAML spec, with what flows on each line.
 3. It looks at the rendered PNG, and fixes the spec and renders again when something overlaps or is cut off.
-4. When the checks pass, it reports the three output files (`.drawio.png`, `.drawio.svg`, `.drawio`) and the spec path.
+4. When the checks pass, it reports the output PNG file and the spec path.
 
 The more you say, the closer the picture gets. For example:
 
@@ -135,14 +135,12 @@ You can edit a diagram in two ways. Pick one by the size of the change.
 
 | Change | Method |
 |---|---|
-| Small edit: move a box, change a color, add a note, fix text | Open `x.drawio.png`, `x.drawio.svg` or `x.drawio` in draw.io and edit it there |
+| Small edit: move a box, change a color, add a note, fix text | Open `x.png` in draw.io (desktop app, app.diagrams.net, VS Code Draw.io Integration) and edit it there |
 | Structural change: add or remove a service, a frame or a line, change the layout | Edit the YAML and render again. Ask the AI, for example "Remove Redis and add Cosmos DB" |
 
-- Edits made in draw.io are not written back to the YAML. A new render overwrites the three output files. To keep a
+- Edits made in draw.io are not written back to the YAML. A new render overwrites the output file. To keep a
   hand-edited file, save it under another name before you render again.
-- Keep the `.drawio.png` and `.drawio.svg` file endings. With another ending, draw.io opens the file as a plain
-  image.
-- The draw.io cell ids are the YAML ids. Match the two files by id to move hand edits into the YAML.
+- The draw.io cell ids are the YAML ids. Match the two renders by id to move hand edits into the YAML.
 
 ## CLI usage
 
@@ -150,7 +148,7 @@ The CLI is `scripts/arch.py` in the skill folder. The examples below run from th
 skill, use `~/.claude/skills/azure-arch/scripts/arch.py` or `~/.copilot/skills/azure-arch/scripts/arch.py`.
 
 ```bash
-# Render: out/web-3tier.drawio.png, out/web-3tier.drawio.svg, out/web-3tier.drawio
+# Render: out/web-3tier.png (add --svg for out/web-3tier.svg too)
 python skills/azure-arch/scripts/arch.py render skills/azure-arch/examples/web-3tier.yaml -o out/web-3tier
 
 # Check: overlaps, lines through boxes, text on frames, crossings, icons without a service name
