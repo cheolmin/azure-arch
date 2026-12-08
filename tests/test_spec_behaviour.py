@@ -130,6 +130,49 @@ def test_korean_labels_render(tmp_path):
     assert "한글 제목" in r.svg_text and "웹 앱" in r.svg_text
 
 
+def test_korean_text_uses_the_measured_font(tmp_path):
+    """Hangul must render in the font the layout measured (Malgun Gothic), not a serif fallback: rendered with
+    only that font file and rendered by the engine, the PNG pixels match."""
+    import io
+    import resvg_py
+    from PIL import Image, ImageChops
+    from azure_arch import text
+    malgun = text.font_file("cjk", False)
+    if not malgun:
+        import pytest
+        pytest.skip("no CJK font on this machine")
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="40"><rect width="240" height="40" fill="#fff"/>'
+           f'<text x="4" y="28" font-size="22" font-family="{text.font_family_css()}">데이터 준비</text></svg>')
+    ref = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg, font_files=[malgun],
+                                                             skip_system_fonts=True)))).convert("L")
+    got = Image.open(io.BytesIO(api.svg_to_png(svg, scale=1))).convert("L")
+    assert ImageChops.difference(ref, got).getbbox() is None
+
+
+def test_korean_service_name_renders_bold(tmp_path):
+    """A Korean service name under an icon renders in the bold face. Reference: the same label laid out in the
+    SVG, re-rendered with only the regular CJK font; the real PNG must carry clearly more ink."""
+    import io
+    import resvg_py
+    from PIL import Image
+    from azure_arch import text
+    regular = text.font_file("cjk", False)
+    if not (regular and text.font_file("cjk", True)):
+        import pytest
+        pytest.skip("no CJK regular + bold fonts on this machine")
+    r = api.render({"nodes": [{"id": "a", "icon": "azure:app-services", "label": "업무 앱 사용자"}]},
+                   tmp_path / "t", scale=2)
+    lab = next(e for e in r.elements if e.role == "node-label")
+    box = tuple(int(v * 2) for v in (lab.box[0], lab.box[1], lab.box[0] + lab.box[2], lab.box[1] + lab.box[3]))
+
+    def ink(png):
+        im = Image.open(io.BytesIO(png)).convert("L").crop(box)
+        return sum(1 for px in im.get_flattened_data() if px < 128)
+    only_regular = bytes(resvg_py.svg_to_bytes(svg_string=r.svg_text, zoom=2.0, skip_system_fonts=True,
+                                               font_files=[f for f in text.font_files() if f != text.font_file("cjk", True)]))
+    assert ink(r.png.read_bytes()) > ink(only_regular) * 1.2
+
+
 def test_cli_render_check_icons_doctor(tmp_path):
     ex = SKILL / "examples" / "foundry-mlops.yaml"
     res = cli("render", ex, "-o", tmp_path / "o" / "f", "--no-drawio", "--scale", "1", cwd=tmp_path)

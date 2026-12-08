@@ -66,8 +66,10 @@ def embed_png_text(png: bytes, keyword: str, value: str) -> bytes:
 
 def svg_to_png(svg_text: str, scale: float = 2.0) -> bytes:
     import resvg_py
-    return bytes(resvg_py.svg_to_bytes(svg_string=svg_text, zoom=float(scale), font_files=text_mod.font_files(),
-                                       skip_system_fonts=False, font_family="Segoe UI"))
+    files = text_mod.font_files()
+    # only the measured fonts: with system fonts loaded resvg falls back to a serif face (Batang) for Hangul
+    return bytes(resvg_py.svg_to_bytes(svg_string=svg_text, zoom=float(scale), font_files=files,
+                                       skip_system_fonts=bool(files), font_family="Segoe UI"))
 
 
 def render(spec: Union[Diagram, dict, str, Path], out: Union[str, Path, None] = None, fmt: Iterable[str] = ("png", "svg"),

@@ -6,7 +6,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 from . import theme as T
 from .canvas import Canvas, Elem
-from .text import LINE_FACTOR, font_family_css, metrics, wrap_lines
+from .text import LINE_FACTOR, cjk_family_css, font_family_css, metrics, script_runs, wrap_lines
 
 ARROW_L, ARROW_W = 8.0, 3.6
 
@@ -90,8 +90,10 @@ def _text(e: Elem) -> str:
         else:
             ax, anchor = x + ins, "start"
         wt = ' font-weight="700"' if bd else ""
+        body = "".join(f'<tspan font-family="{cjk_family_css()}">{escape(r)}</tspan>' if cjk else escape(r)
+                       for r, cjk in script_runs(ln))
         parts.append(f'<text x="{_f(ax)}" y="{_f(base)}" font-size="{_f(px)}"{wt} text-anchor="{anchor}" '
-                     f'fill="{_c(col)}">{escape(ln)}</text>')
+                     f'fill="{_c(col)}">{body}</text>')
     if not parts:
         return ""
     ref = f' data-ref={quoteattr(e.ref)}' if e.ref else ""
