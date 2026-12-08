@@ -29,34 +29,91 @@ every time.
 
 ## Examples
 
-<table>
-<tr>
-<td><img src="imgs/foundry-mlops.png" alt="Microsoft Foundry MLOps" width="450"/></td>
-<td><img src="imgs/foundry-mlops-dark.png" alt="Microsoft Foundry MLOps, dark" width="450"/></td>
-</tr>
-<tr>
-<td align="center"><em>Microsoft Foundry MLOps: data prep → training → deployment → monitoring → retraining</em></td>
-<td align="center"><em>Same diagram, dark (<code>theme: dark</code>)</em></td>
-</tr>
-<tr>
-<td><img src="imgs/web-3tier.png" alt="Zone-redundant three-tier web architecture" width="450"/></td>
-<td><img src="imgs/hub-spoke.png" alt="Hub-spoke network" width="450"/></td>
-</tr>
-<tr>
-<td align="center"><em>Zone-redundant three-tier web</em></td>
-<td align="center"><em>Hub-spoke network with an on-premises link</em></td>
-</tr>
-<tr>
-<td><img src="imgs/aks-microservices.png" alt="AKS microservices" width="450"/></td>
-<td><img src="imgs/data-pipeline.png" alt="Data pipeline" width="450"/></td>
-</tr>
-<tr>
-<td align="center"><em>AKS microservices</em></td>
-<td align="center"><em>Data pipeline: step boxes and flow text beside the arrows</em></td>
-</tr>
-</table>
+Every picture below comes from this skill. Render the YAML under each picture to get the same picture.
 
-Diagram rules (the check enforces them):
+### Microsoft Foundry MLOps
+
+Data prep → training → deployment → monitoring → retraining. A highlight frame holds the Foundry project, and a VNet frame holds the production runtime. A line that carries traffic both ways, like Azure ML to Foundry Models, has a `label` and a `back`.
+
+<img src="imgs/foundry-mlops.png" alt="Microsoft Foundry MLOps"/>
+
+Spec: [`examples/foundry-mlops.yaml`](skills/azure-arch/examples/foundry-mlops.yaml)
+
+<details><summary>Show the dark theme</summary>
+
+<img src="imgs/foundry-mlops-dark.png" alt="Microsoft Foundry MLOps, dark"/>
+
+The same spec with `theme: dark`.
+
+</details>
+
+### Zone-redundant three-tier web
+
+Front Door and DNS sit in an edge frame outside the region. Web, app and DB subnets are split across two availability zones, drawn as dashed frames.
+
+<img src="imgs/web-3tier.png" alt="Zone-redundant three-tier web" width="640"/>
+
+Spec: [`examples/web-3tier.yaml`](skills/azure-arch/examples/web-3tier.yaml)
+
+<details><summary>Show the dark theme</summary>
+
+<img src="imgs/web-3tier-dark.png" alt="Zone-redundant three-tier web, dark" width="640"/>
+
+The same spec with `theme: dark`.
+
+</details>
+
+### Hub-spoke network
+
+The headquarters data center connects to the hub VNet through ExpressRoute. Traffic goes through the firewall to two spoke VNets. Management traffic is dashed.
+
+<img src="imgs/hub-spoke.png" alt="Hub-spoke network"/>
+
+Spec: [`examples/hub-spoke.yaml`](skills/azure-arch/examples/hub-spoke.yaml)
+
+<details><summary>Show the dark theme</summary>
+
+<img src="imgs/hub-spoke-dark.png" alt="Hub-spoke network, dark"/>
+
+The same spec with `theme: dark`.
+
+</details>
+
+### AKS microservices
+
+Requests go through Front Door and API Management to AKS. Cosmos DB, Service Bus and Key Vault sit in a private endpoint subnet.
+
+<img src="imgs/aks-microservices.png" alt="AKS microservices"/>
+
+Spec: [`examples/aks-microservices.yaml`](skills/azure-arch/examples/aks-microservices.yaml)
+
+<details><summary>Show the dark theme</summary>
+
+<img src="imgs/aks-microservices-dark.png" alt="AKS microservices, dark"/>
+
+The same spec with `theme: dark`.
+
+</details>
+
+### Streaming and batch data pipeline
+
+Factory device events and the nightly ERP copy meet in the data lake, then go through Synapse to Power BI dashboards.
+
+<img src="imgs/data-pipeline.png" alt="Streaming and batch data pipeline"/>
+
+Spec: [`examples/data-pipeline.yaml`](skills/azure-arch/examples/data-pipeline.yaml)
+
+<details><summary>Show the dark theme</summary>
+
+<img src="imgs/data-pipeline-dark.png" alt="Streaming and batch data pipeline, dark"/>
+
+The same spec with `theme: dark`.
+
+</details>
+
+### Diagram rules
+
+The check enforces these rules.
 
 - Use Azure and Microsoft icons only (`azure:`, `fluent:`).
 - Put the service name under each icon. Leave it empty and the engine writes the official name. Put the role in
