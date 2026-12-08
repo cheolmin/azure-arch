@@ -35,7 +35,7 @@ _CANDIDATES = {
                     "NanumGothicBold.ttf", "NanumGothic-Bold.ttf"],
 }
 
-_CJK = "\u1100-\u11ff\u3000-\u303f\u3130-\u318f\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef"
+_CJK = "\u1100-\u11ff\u3000-\u303f\u3040-\u30ff\u3130-\u318f\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef"
 _CJK_RUN = re.compile(f"([{_CJK}]+)|([^{_CJK}]+)")
 _SPACE = re.compile(r"(\s+)")
 

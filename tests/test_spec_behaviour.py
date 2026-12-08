@@ -193,6 +193,15 @@ def test_mixed_script_bold_keeps_latin_bold(tmp_path):
     assert latin_ink("Microsoft 연계") >= latin_ink("Microsoft only") * 0.95
 
 
+def test_kana_is_measured_as_cjk(tmp_path):
+    """Japanese kana is drawn by the CJK font, so it is measured by it too; otherwise the run after it is placed
+    too early and overlaps. The split into script runs keeps kana with the CJK run."""
+    from azure_arch import text
+    assert text.script_runs("カナ text 가나") == [("カナ", True), (" text ", False), ("가나", True)]
+    r = api.render({"nodes": [{"id": "a", "style": "pill", "label": "カナ text 가나"}]}, tmp_path / "t")
+    assert not [i for i in r.issues if i["rule"] in ("text-overlap", "text-outside")]
+
+
 def test_cli_render_check_icons_doctor(tmp_path):
     ex = SKILL / "examples" / "foundry-mlops.yaml"
     res = cli("render", ex, "-o", tmp_path / "o" / "f.png", "--svg", "--scale", "1", cwd=tmp_path)
