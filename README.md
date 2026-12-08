@@ -4,7 +4,7 @@ YAML 스펙으로 Azure 아키텍처 도표를 그리는 Agent Skill입니다.
 아이콘 밑에 서비스 이름이 있고, 선 옆에 무엇이 오가는지 씁니다. 결과는 PNG 파일 하나이고, draw.io에서 바로 열어 고칠 수 있습니다.
 Claude Code와 GitHub Copilot CLI에서 씁니다. AI는 스펙만 쓰고, 배치·선 경로·검사는 엔진이 항상 같은 결과로 처리합니다.
 
-**현재 릴리스: v0.2.1**
+**현재 릴리스: v0.2.2**
 
 [English](README_en.md) · [스펙 참조](skills/azure-arch/references/spec.md) ·
 [아이콘](skills/azure-arch/references/icons.md)
@@ -103,6 +103,8 @@ AI 어시스턴트(Copilot CLI, Claude Code 등)에 그리고 싶은 구성을 �
 ```text
 Microsoft Foundry로 MLOps 아키텍처 그려줘. 데이터 준비부터 학습, 배포, 모니터링, 재학습까지 보이게.
 ```
+
+예제 이미지는 [`skills/azure-arch/examples/*.yaml`](skills/azure-arch/examples)로 그린 것입니다. 같은 프롬프트로 비슷한 그림이 나오지만, 배치와 문구는 AI에 따라 달라집니다.
 
 스킬은 아래 순서로 진행합니다:
 

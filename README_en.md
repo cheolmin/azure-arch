@@ -6,7 +6,7 @@ what comes out. The output is one PNG file, and you can open it in draw.io and e
 The AI writes only the spec. The engine does the layout, the line routes and the check, and gives the same result
 every time.
 
-**Current release: v0.2.1**
+**Current release: v0.2.2**
 
 [한국어](README.md) · [Spec reference](skills/azure-arch/references/spec.md) ·
 [Icons](skills/azure-arch/references/icons.md)
@@ -111,6 +111,8 @@ Describe the architecture to your AI assistant (Copilot CLI, Claude Code, or ano
 ```text
 Draw an MLOps architecture on Microsoft Foundry, from data prep through training, deployment, monitoring and retraining.
 ```
+
+The example images are drawn from [`skills/azure-arch/examples/*.yaml`](skills/azure-arch/examples). The same prompt gives a similar picture, but its layout and wording depend on the AI.
 
 The skill follows these steps:
 
