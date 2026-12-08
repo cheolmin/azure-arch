@@ -164,16 +164,22 @@ picture.
 | `node-on-border` | error | A group frame cuts a box. | Put the node fully inside or fully outside the group. |
 | `group-overlap` | error | Two frames cut each other and are not nested. | Nest them with `parent`, or move the members apart. |
 | `edge-through-node` | error | A line runs through another box. | Move a node, or set `exit` and `enter`. |
+| `text-overlap` | error | Two texts overlap. | Shorten one, or move a node with `pos`. |
+| `text-outside` | error | A text leaves the canvas. | Give the diagram a larger `size`, or move the node inward. |
 | `edge-on-border` | warning | A line runs on a frame or a box border. | Change `pos`, or set `exit` and `enter`. |
 | `edge-overlap` | warning | Two lines run on top of each other. | Set `exit` and `enter`, or use another row. |
 | `edge-over-text` | warning | A line runs through a label or a group title. | Shorten the title, change `pos`, or set `exit` and `enter`. |
 | `edge-short` | warning | A line or its arrow is too short to see. | Leave at least 32 px between the boxes. |
+| `edge-hidden` | warning | An arrowhead is hidden under a box. | Leave more room between the boxes. |
+| `edge-gap` | warning | A line stops before its box. | Set `exit` and `enter`, or change `pos`. |
+| `edge-diagonal` | warning | A line mixes diagonal and right-angle pieces. | Use `route: orthogonal`. |
 | `edge-jog` | warning | A step of less than 10 px in a line. | Put the two boxes on the same row or column. |
 | `edge-detour` | warning | A line has more than 4 bends. | Put the boxes in line, or use `layout: auto`. |
 | `edge-crossing` | warning | Lines cross. | Change the order of the nodes. |
 | `label-on-frame` | warning | An edge label covers a frame line. | Shorten the label, or move it into the node `sub`. |
 | `label-over-node` | warning | An edge label sits on a box. | Shorten the label, or make the straight piece of line longer. |
 | `icon-label` | warning | The text under an `azure:` icon is a role, not the service name. | Set `label` to the service, or leave it out. Move the role to `sub`. |
+| `edge-no-label` | warning | A line does not say what flows on it. | Set `label` (what goes from `from` to `to`) and, for a reply, `back`. |
 
 ## Example: hub and spoke
 

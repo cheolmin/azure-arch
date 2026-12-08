@@ -25,6 +25,7 @@ def test_renders_all_files_clean(rendered, name):
     assert r.png.name == f"{name}.drawio.png" and r.svg.name == f"{name}.drawio.svg"
     assert r.warnings == []
     assert r.errors == [], r.errors
+    assert [i for i in r.issues if i["severity"] == "warning"] == []
     assert r.png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 

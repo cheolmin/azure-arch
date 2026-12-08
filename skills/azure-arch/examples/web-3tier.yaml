@@ -34,13 +34,13 @@ edges:
   - {from: afd, to: agw, label: HTTPS, back: HTML}
   - {from: agw, to: vmss-web1, label: HTTP, exit: bottom, enter: top}
   - {from: agw, to: vmss-web2, label: HTTP, exit: bottom, enter: top}
-  - {from: vmss-web1, to: ilb}
-  - {from: vmss-web2, to: ilb}
-  - {from: ilb, to: vmss-app1}
-  - {from: ilb, to: vmss-app2}
+  - {from: vmss-web1, to: ilb, label: API call, back: JSON}
+  - {from: vmss-web2, to: ilb, label: API call, back: JSON}
+  - {from: ilb, to: vmss-app1, label: Balanced call}
+  - {from: ilb, to: vmss-app2, label: Balanced call}
   - {from: vmss-app1, to: sql1, label: SQL}
   - {from: vmss-app2, to: sql2, label: SQL}
-  - {from: sql1, to: sql2, label: replication}
-  - {from: vmss-app1, to: files}
-  - {from: vmss-app1, to: redis}
-  - {from: vmss-web1, to: blob}
+  - {from: sql1, to: sql2, label: Geo-replication}
+  - {from: vmss-app1, to: files, label: Shared files}
+  - {from: vmss-app1, to: redis, label: Session read/write}
+  - {from: vmss-web1, to: blob, label: Static assets}

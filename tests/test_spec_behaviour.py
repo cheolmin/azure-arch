@@ -51,6 +51,15 @@ def test_label_not_naming_service_is_linted(tmp_path):
     assert any(i["rule"] == "icon-label" for i in r.issues)
 
 
+def test_line_without_flow_text_is_linted(tmp_path):
+    spec = {"nodes": [{"id": "a", "icon": "azure:app-services", "pos": [1, 1]},
+                      {"id": "b", "icon": "azure:sql-database", "pos": [2, 1]},
+                      {"id": "c", "icon": "azure:key-vaults", "pos": [3, 1]}],
+            "edges": [{"from": "a", "to": "b"}, {"from": "b", "to": "c", "label": "Secret read"}]}
+    flagged = [i["ids"] for i in api.render(spec, tmp_path / "t").issues if i["rule"] == "edge-no-label"]
+    assert flagged == [["a->b"]]
+
+
 def two_node_back(tmp_path):
     spec = {"nodes": [{"id": "a", "icon": "azure:app-services", "pos": [1, 1]},
                       {"id": "b", "icon": "azure:sql-database", "pos": [2, 1]}],

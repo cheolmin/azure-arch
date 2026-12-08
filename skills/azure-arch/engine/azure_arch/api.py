@@ -35,11 +35,21 @@ class Result:
         return self.canvas.elems if self.canvas else []
 
 
+def lint(d: Diagram, cv: Canvas) -> list[dict]:
+    """Geometry lint plus the spec rule that every line says what flows on it."""
+    issues = check_mod.check_elems(cv.elems, (cv.width, cv.height))
+    for e in d.edges:
+        if not e.label:
+            issues.append(check_mod._issue("warning", "edge-no-label", f"line {e.src}->{e.dst} does not say what flows on it",
+                                           [f"{e.src}->{e.dst}"], "label: what goes from `from` to `to`; back: what returns"))
+    return issues
+
+
 def analyze(spec: Union[Diagram, dict, str, Path]) -> tuple[Canvas, list[dict]]:
     """Lay the diagram out and lint it. No files written."""
     d = spec_mod.load(spec)
     cv = layout.build(d)
-    return cv, check_mod.check_elems(cv.elems, (cv.width, cv.height))
+    return cv, lint(d, cv)
 
 
 def _png_chunk(kind: bytes, data: bytes) -> bytes:
@@ -71,7 +81,7 @@ def render(spec: Union[Diagram, dict, str, Path], out: Union[str, Path, None] = 
     cv = layout.build(d)
     res = Result(canvas=cv)
     res.warnings = list(cv.warnings)
-    res.issues = check_mod.check_elems(cv.elems, (cv.width, cv.height))
+    res.issues = lint(d, cv)
     fmts = {f.lower() for f in fmt}
     content = None
     if drawio:
