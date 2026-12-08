@@ -27,35 +27,33 @@ every time.
   name.
 - Over 700 official Azure icons, plus Fluent icons for people, devices and buildings.
 - Light theme (default) and dark theme.
-- No install script. The first run installs the runtime into `~/.azure-arch`. When `~/.msdeck` exists, the engine
-  reuses its icons.
 
 ## Examples
 
 <table>
 <tr>
+<td><img src="imgs/foundry-mlops.png" alt="Microsoft Foundry MLOps" width="450"/></td>
+<td><img src="imgs/foundry-mlops-dark.png" alt="Microsoft Foundry MLOps, dark" width="450"/></td>
+</tr>
+<tr>
+<td align="center"><em>Microsoft Foundry MLOps: data prep → training → deployment → monitoring → retraining</em></td>
+<td align="center"><em>Same diagram, dark (<code>theme: dark</code>)</em></td>
+</tr>
+<tr>
 <td><img src="imgs/web-3tier.png" alt="Zone-redundant three-tier web architecture" width="450"/></td>
-<td><img src="imgs/web-3tier-dark.png" alt="Zone-redundant three-tier web architecture, dark" width="450"/></td>
+<td><img src="imgs/hub-spoke.png" alt="Hub-spoke network" width="450"/></td>
 </tr>
 <tr>
 <td align="center"><em>Zone-redundant three-tier web (Azure port of the AWS reference)</em></td>
-<td align="center"><em>The same diagram, dark (<code>theme: dark</code>)</em></td>
-</tr>
-<tr>
-<td><img src="imgs/hub-spoke.png" alt="Hub-spoke network" width="450"/></td>
-<td><img src="imgs/aks-microservices.png" alt="AKS microservices" width="450"/></td>
-</tr>
-<tr>
 <td align="center"><em>Hub-spoke network with an on-premises link</em></td>
-<td align="center"><em>AKS microservices</em></td>
 </tr>
 <tr>
+<td><img src="imgs/aks-microservices.png" alt="AKS microservices" width="450"/></td>
 <td><img src="imgs/data-pipeline.png" alt="Data pipeline" width="450"/></td>
-<td></td>
 </tr>
 <tr>
-<td align="center"><em>Data pipeline: step boxes ②(i)(ii) and flow text beside the arrows</em></td>
-<td></td>
+<td align="center"><em>AKS microservices</em></td>
+<td align="center"><em>Data pipeline: step boxes and flow text beside the arrows</em></td>
 </tr>
 </table>
 
@@ -107,84 +105,29 @@ gh skill install cheolmin/azure-arch azure-arch --scope user --agent claude-code
 
 Manual install: copy the `skills/azure-arch` folder into `~/.claude/skills/` or `~/.copilot/skills/`.
 
-**There is no install script.** The first run installs the Python packages, the Azure icons and elkjs into
-`~/.azure-arch`. This happens once. When `~/.msdeck` exists, the engine reuses its icons and skips the download.
-
 ### Make your first diagram
 
-Describe the architecture to your AI assistant (Copilot CLI, Claude Code, or another agent):
+Describe the architecture to your AI assistant (Copilot CLI, Claude Code, or another agent) in plain words:
 
 ```text
-Draw a three-tier web architecture on Azure.
-
-- Save to: C:\diagrams\web-3tier
-- Front Door with WAF in front, web VMSS behind Application Gateway, app VMSS behind an internal Load Balancer
-- Split the web and app tiers across availability zones 1 and 2
-- SQL Database for data, Redis for sessions, a Storage Account for static files
-- Write what flows beside each line
+Draw an MLOps architecture on Microsoft Foundry, from data prep through training, deployment, monitoring and retraining.
 ```
 
 The skill follows these steps:
 
-1. It asks only for what is missing (region, theme, save location). It does not ask again for what you said.
-2. It writes the YAML spec and finds each icon with `arch.py icons`.
-3. It renders with `arch.py render`, looks at the PNG, fixes the YAML and renders again until the picture is clean.
-4. It runs `arch.py check` and fixes every error and every warning that is a real defect.
-5. It reports the three output files, the spec path and any warnings left.
+1. It asks only for what is missing (save location, theme). It does not ask again for what you said.
+2. It picks the services and flows and writes the YAML spec, with what flows on each line.
+3. It looks at the rendered PNG, and fixes the spec and renders again when something overlaps or is cut off.
+4. When the checks pass, it reports the three output files (`.drawio.png`, `.drawio.svg`, `.drawio`) and the spec path.
 
-The spec the skill writes looks like this. It is the three-tier web design from the AWS reference picture, ported to
-Azure.
+The more you say, the closer the picture gets. For example:
 
-```yaml
-title: Zone-redundant three-tier web application
-theme: light
-layout: grid
-groups:
-  - {id: edge, label: Global services, style: edge}
-  - {id: kc, label: Korea Central, style: region}
-  - {id: vnet, label: VNet 10.0.0.0/16, style: vnet, parent: kc}
-  - {id: snet-agw, label: Gateway subnet, style: subnet, parent: vnet}
-  - {id: snet-web, label: Web subnet, style: subnet, parent: vnet}
-  - {id: web-z1, label: Zone 1, style: zone, parent: snet-web}
-  - {id: web-z2, label: Zone 2, style: zone, parent: snet-web}
-  - {id: snet-app, label: App subnet, style: subnet, parent: vnet}
-  - {id: app-z1, label: Zone 1, style: zone, parent: snet-app}
-  - {id: app-z2, label: Zone 2, style: zone, parent: snet-app}
-nodes:
-  - {id: user, label: Users, icon: "fluent:people", pos: [3, 1]}
-  - {id: dns, icon: "azure:dns-zones", sub: DNS, group: edge, pos: [2, 2]}
-  - {id: afd, icon: "azure:front-door-and-cdn-profiles", sub: CDN, group: edge, pos: [3, 2]}
-  - {id: waf, icon: "azure:web-application-firewall-policieswaf", sub: Web application firewall, group: edge, pos: [4, 2]}
-  - {id: ddos, icon: "azure:ddos-protection-plans", sub: DDoS protection, group: kc, pos: [5, 3]}
-  - {id: blob, icon: "azure:storage-accounts", sub: Static files and backup, group: kc, pos: [1, 4]}
-  - {id: agw, icon: "azure:application-gateways", sub: Web tier balancing, group: snet-agw, pos: [3, 4]}
-  - {id: web1, icon: "azure:vm-scale-sets", sub: Web servers, group: web-z1, pos: [2, 5]}
-  - {id: web2, icon: "azure:vm-scale-sets", sub: Web servers, group: web-z2, pos: [4, 5]}
-  - {id: ilb, icon: "azure:load-balancers", sub: App tier balancing, group: snet-app, pos: [3, 6]}
-  - {id: app1, icon: "azure:vm-scale-sets", sub: App servers, group: app-z1, pos: [2, 7]}
-  - {id: app2, icon: "azure:vm-scale-sets", sub: App servers, group: app-z2, pos: [4, 7]}
-  - {id: files, icon: "azure:azure-fileshares", sub: Shared storage, group: kc, pos: [1, 7]}
-  - {id: redis, icon: "azure:cache-redis", sub: Session cache, group: kc, pos: [1, 8]}
-  - {id: sql, icon: "azure:sql-database", sub: Zone-redundant database, group: kc, pos: [3, 8]}
-edges:
-  - {from: user, to: dns, label: www.contoso.com, back: Front Door address}
-  - {from: user, to: afd, label: HTTPS request, back: Response}
-  - {from: waf, to: afd, label: WAF policy, style: dashed}
-  - {from: afd, to: blob, label: Static file request}
-  - {from: afd, to: agw, label: Dynamic request}
-  - {from: agw, to: web1, label: HTTP}
-  - {from: agw, to: web2, label: HTTP}
-  - {from: web1, to: ilb, label: API call, back: JSON}
-  - {from: web2, to: ilb, label: API call, back: JSON}
-  - {from: ilb, to: app1}
-  - {from: ilb, to: app2}
-  - {from: app1, to: files, label: File read and write}
-  - {from: app1, to: redis, label: Session lookup, back: Cached value}
-  - {from: app1, to: sql, label: SQL query, back: Rows}
-  - {from: app2, to: sql, label: SQL query, back: Rows}
+```text
+Draw a three-tier web architecture on Azure. Front Door with WAF in front, web and app VMSS across two availability zones.
+SQL Database for data, Redis for sessions.
 ```
 
-The full example is [`skills/azure-arch/examples/web-3tier.yaml`](skills/azure-arch/examples/web-3tier.yaml).
+See the [`examples`](skills/azure-arch/examples) folder and the [spec reference](skills/azure-arch/references/spec.md) for what the spec looks like.
 
 ## Editing
 
