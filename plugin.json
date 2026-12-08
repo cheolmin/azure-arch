@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "azure-arch",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Draw Azure architecture diagrams (PNG, SVG, editable draw.io) from a YAML spec: official icons, service names, nested frames, flow text beside every line.",
   "author": { "name": "cheolmin" },
   "license": "MIT",

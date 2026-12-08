@@ -5,7 +5,7 @@ import struct
 import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable, Optional, Union
+from typing import Optional, Union
 from urllib.parse import quote
 
 from . import check as check_mod
@@ -20,7 +20,6 @@ class Result:
     issues: list[dict] = field(default_factory=list)
     png: Optional[Path] = None
     svg: Optional[Path] = None
-    drawio: Optional[Path] = None
     canvas: Optional[Canvas] = None
     svg_text: str = ""
     drawio_text: str = ""
@@ -36,8 +35,13 @@ class Result:
 
 
 def lint(d: Diagram, cv: Canvas) -> list[dict]:
-    """Geometry lint plus the spec rule that every line says what flows on it."""
+    """Geometry lint, plus the spec rules: every icon exists and every line says what flows on it."""
     issues = check_mod.check_elems(cv.elems, (cv.width, cv.height))
+    for el in cv.elems:
+        if el.role == "icon-missing":
+            owner = (el.ref or "").removeprefix("badge-")
+            issues.append(check_mod._issue("error", "icon-missing", f"icon {el.icon} on '{owner}' does not exist",
+                                           [owner], "find the name with: arch.py icons <words>"))
     for e in d.edges:
         if not e.label:
             issues.append(check_mod._issue("warning", "edge-no-label", f"line {e.src}->{e.dst} does not say what flows on it",
@@ -66,15 +70,30 @@ def embed_png_text(png: bytes, keyword: str, value: str) -> bytes:
 
 def svg_to_png(svg_text: str, scale: float = 2.0) -> bytes:
     import resvg_py
-    return bytes(resvg_py.svg_to_bytes(svg_string=svg_text, zoom=float(scale), font_files=text_mod.font_files(),
-                                       skip_system_fonts=False, font_family="Segoe UI"))
+    files = text_mod.font_files()
+    # only the measured fonts: with system fonts loaded resvg falls back to a serif face (Batang) for Hangul
+    return bytes(resvg_py.svg_to_bytes(svg_string=svg_text, zoom=float(scale), font_files=files,
+                                       skip_system_fonts=bool(files), font_family="Segoe UI"))
 
 
-def render(spec: Union[Diagram, dict, str, Path], out: Union[str, Path, None] = None, fmt: Iterable[str] = ("png", "svg"),
-           scale: float = 2.0, theme: Optional[str] = None, drawio: bool = True) -> Result:
-    """Render a spec. `out` is a path prefix (extension ignored): writes `<out>.drawio.png`, `<out>.drawio.svg` and
-    `<out>.drawio` (or plain `<out>.png` / `<out>.svg` when drawio=False). Returns warnings, lint issues and the
-    element registry. `out=None` renders in memory only."""
+_OUT_SUFFIXES = (".drawio.png", ".drawio.svg", ".png", ".svg", ".drawio")
+
+
+def out_base(out: Union[str, Path]) -> Path:
+    """`out` without a trailing .png, .svg, .drawio, .drawio.png or .drawio.svg."""
+    base = Path(out)
+    low = base.name.lower()
+    for suf in _OUT_SUFFIXES:
+        if low.endswith(suf) and len(low) > len(suf):
+            return base.with_name(base.name[:-len(suf)])
+    return base
+
+
+def render(spec: Union[Diagram, dict, str, Path], out: Union[str, Path, None] = None, scale: float = 2.0,
+           theme: Optional[str] = None, svg: bool = False) -> Result:
+    """Render a spec. `out` is a path; a trailing .png/.svg/.drawio/.drawio.png/.drawio.svg is dropped. Writes
+    `<out>.drawio.png` with the draw.io diagram embedded (it opens as an editable diagram in draw.io), plus `<out>.drawio.svg`
+    with the same diagram when svg=True. `out=None` renders in memory only."""
     d = spec_mod.load(spec)
     if theme:
         d = d.model_copy(update={"theme": theme})
@@ -82,31 +101,19 @@ def render(spec: Union[Diagram, dict, str, Path], out: Union[str, Path, None] = 
     res = Result(canvas=cv)
     res.warnings = list(cv.warnings)
     res.issues = lint(d, cv)
-    fmts = {f.lower() for f in fmt}
-    content = None
-    if drawio:
-        from . import drawio as drawio_mod
-        res.drawio_text = drawio_mod.to_drawio(cv)
-        content = res.drawio_text
-    res.svg_text = svg_mod.to_svg(cv, content)
+    from . import drawio as drawio_mod
+    res.drawio_text = drawio_mod.to_drawio(cv)
+    res.svg_text = svg_mod.to_svg(cv, res.drawio_text)
     if out is not None:
-        base = Path(out)
-        if base.suffix.lower() in (".png", ".svg", ".drawio"):
-            base = base.with_suffix("")
-            if base.suffix.lower() == ".drawio":
-                base = base.with_suffix("")
+        base = out_base(out)
+        side = max(cv.width, cv.height) * scale
+        if side > spec_mod.MAX_SIZE:
+            raise SpecError(f"the PNG would be {side:.0f} px wide (canvas x scale {scale:g}); the limit is "
+                            f"{spec_mod.MAX_SIZE} px: lower --scale or size")
         base.parent.mkdir(parents=True, exist_ok=True)
-        tag = ".drawio" if drawio else ""
-        if "svg" in fmts:
-            res.svg = base.with_name(base.name + tag + ".svg")
+        res.png = base.with_name(base.name + ".drawio.png")
+        res.png.write_bytes(embed_png_text(svg_to_png(res.svg_text, scale), "mxfile", quote(res.drawio_text, safe="")))
+        if svg:
+            res.svg = base.with_name(base.name + ".drawio.svg")
             res.svg.write_text(res.svg_text, encoding="utf-8")
-        if "png" in fmts:
-            png = svg_to_png(res.svg_text, scale)
-            if drawio:
-                png = embed_png_text(png, "mxfile", quote(res.drawio_text, safe=""))
-            res.png = base.with_name(base.name + tag + ".png")
-            res.png.write_bytes(png)
-        if drawio:
-            res.drawio = base.with_name(base.name + ".drawio")
-            res.drawio.write_text(res.drawio_text, encoding="utf-8")
     return res

@@ -10,7 +10,7 @@ import pytest
 from azure_arch import api
 from azure_arch.spec import load
 
-from conftest import EXAMPLES
+from conftest import EXAMPLES, ROOT
 from helpers import abs_box, drawio_cells, plain_text, squash
 
 NAMES = [p.stem for p in EXAMPLES]
@@ -33,7 +33,7 @@ def png_text_chunks(data: bytes) -> dict:
 def test_cells_cover_the_spec(rendered, name):
     path, r = rendered[name]
     d = load(path)
-    cells = drawio_cells(r.drawio.read_text(encoding="utf-8"))
+    cells = drawio_cells(r.drawio_text)
     for g in d.groups:
         c = cells[g.id]
         assert c.get("vertex") == "1" and "container=1" in c.get("style")
@@ -74,7 +74,7 @@ def test_cells_cover_the_spec(rendered, name):
 def test_geometry_matches_svg_elements(rendered, name):
     path, r = rendered[name]
     d = load(path)
-    cells = drawio_cells(r.drawio.read_text(encoding="utf-8"))
+    cells = drawio_cells(r.drawio_text)
     for g in d.groups:
         mk = next(e for e in r.elements if e.role == "diagram-group" and e.ref == g.id)
         got = abs_box(cells, g.id)
@@ -87,9 +87,9 @@ def test_geometry_matches_svg_elements(rendered, name):
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_png_and_svg_carry_the_same_drawio(rendered, name):
-    _, r = rendered[name]
-    drawio = r.drawio.read_text(encoding="utf-8")
+def test_png_and_svg_carry_the_same_drawio(tmp_path, name):
+    r = api.render(EXAMPLES[NAMES.index(name)], tmp_path / name, svg=True)
+    drawio = r.drawio_text
     assert unquote(png_text_chunks(r.png.read_bytes())["mxfile"]) == drawio
     svg_text = r.svg.read_text(encoding="utf-8")
     m = re.search(r'<svg[^>]*\scontent="([^"]*)"', svg_text)
@@ -97,16 +97,35 @@ def test_png_and_svg_carry_the_same_drawio(rendered, name):
     ET.fromstring(svg_text)  # still valid XML with the content attribute
 
 
-def test_no_drawio_flag_gives_plain_files(tmp_path):
-    r = api.render(EXAMPLES[0], tmp_path / "p", drawio=False)
-    assert r.png.name == "p.png" and r.svg.name == "p.svg" and r.drawio is None
-    assert "mxfile" not in png_text_chunks(r.png.read_bytes())
-    assert " content=" not in r.svg.read_text(encoding="utf-8")
+def test_default_render_writes_exactly_one_png(tmp_path):
+    r = api.render(EXAMPLES[0], tmp_path / "o" / "p")
+    assert sorted(f.name for f in (tmp_path / "o").iterdir()) == ["p.drawio.png"]
+    assert r.svg is None and r.png.name == "p.drawio.png"
+    assert unquote(png_text_chunks(r.png.read_bytes())["mxfile"]) == r.drawio_text
+
+
+def test_svg_flag_adds_only_the_svg(tmp_path):
+    api.render(EXAMPLES[0], tmp_path / "p", svg=True)
+    assert sorted(f.name for f in tmp_path.iterdir()) == ["p.drawio.png", "p.drawio.svg"]
+
+
+@pytest.mark.parametrize("out", ["x.png", "x.drawio.png", "x.drawio", "x.svg", "x.drawio.svg", "x"])
+def test_out_endings_all_give_plain_png_name(tmp_path, out):
+    r = api.render(EXAMPLES[0], tmp_path / out)
+    assert r.png.name == "x.drawio.png"
+    assert [f.name for f in tmp_path.iterdir()] == ["x.drawio.png"]
+
+
+def test_every_readme_image_opens_in_drawio():
+    imgs = sorted((ROOT / "imgs").glob("*.png"))
+    assert len(imgs) == 10
+    for p in imgs:
+        assert "mxfile" in png_text_chunks(p.read_bytes()), p.name
 
 
 def test_edge_waypoints_match_the_drawn_route(rendered):
     _, r = rendered["web-3tier"]
-    cells = drawio_cells(r.drawio.read_text(encoding="utf-8"))
+    cells = drawio_cells(r.drawio_text)
     line = next(e for e in r.elements if e.kind == "line" and e.ref == "agw>vmss-web1")
     pts = [(float(p.get("x")), float(p.get("y"))) for p in cells["agw->vmss-web1"].iter("mxPoint")
            if p.get("as") is None]

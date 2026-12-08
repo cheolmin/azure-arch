@@ -2,7 +2,7 @@
 
 One YAML file describes one diagram. It has top-level `Diagram` fields and three lists: `nodes`, `groups` and
 `edges`. The engine reads the file once, lays the diagram out once, and draws the same layout into the PNG, the SVG
-and the draw.io file.
+and the draw.io diagram.
 
 Sizes are in px at scale 1. Font sizes are in px. The PNG is rendered at 2x.
 
@@ -29,7 +29,7 @@ edges:
 |---|---|---|
 | `title` | none | Title text at the top of the image. No title, no title band. |
 | `theme` | `light` | `light` (white background, AWS reference look) or `dark` (navy background). |
-| `size` | fit to content | `[w, h]` canvas size in px. Leave it out and the canvas fits the diagram plus `padding`. |
+| `size` | fit to content | `[w, h]` canvas size in px, at most 20000 a side (the PNG side, size x scale, too). Leave it out and the canvas fits the diagram plus `padding`. |
 | `padding` | `24` | Space in px between the diagram and the image edge. |
 | `layout` | `grid` | `grid`, `auto` or `manual`. See [Layouts](#layouts). |
 | `direction` | `LR` | Main flow direction for `layout: auto`: `LR`, `RL`, `TB` or `BT`. |
@@ -48,7 +48,7 @@ edges:
 
 | Field | Default | Meaning |
 |---|---|---|
-| `id` | required | Unique id. Edges and the draw.io cell use it. Use lowercase words and hyphens. |
+| `id` | required | Unique id. Edges and the draw.io cell use it. Use lowercase words and hyphens. Not `0` or `1`, and no `->` or `:`. |
 | `label` | service name | Text under the icon. For an `azure:` icon, leave it out and the engine writes the official service name. |
 | `sub` | none | Second line under the label: the role, SKU, protocol or address range. |
 | `icon` | none | Icon ref: `azure:<name>` or `fluent:<name>`. See `icons.md`. |
@@ -166,6 +166,7 @@ picture.
 | `edge-through-node` | error | A line runs through another box. | Move a node, or set `exit` and `enter`. |
 | `text-overlap` | error | Two texts overlap. | Shorten one, or move a node with `pos`. |
 | `text-outside` | error | A text leaves the canvas. | Give the diagram a larger `size`, or move the node inward. |
+| `icon-missing` | error | An `icon` ref names no icon; a grey placeholder is drawn. | Find the name with `arch.py icons <words>`. |
 | `edge-on-border` | warning | A line runs on a frame or a box border. | Change `pos`, or set `exit` and `enter`. |
 | `edge-overlap` | warning | Two lines run on top of each other. | Set `exit` and `enter`, or use another row. |
 | `edge-over-text` | warning | A line runs through a label or a group title. | Shorten the title, change `pos`, or set `exit` and `enter`. |

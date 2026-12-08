@@ -3,8 +3,8 @@ name: azure-arch
 description: |
   Draw Azure architecture diagrams that look like AWS reference architectures (official service icon, service name
   under it, role on a second line, nested region / VNet / subnet frames, thin right-angle arrows with flow text beside
-  them) from a YAML spec, and keep them editable. One render writes x.drawio.png, x.drawio.svg and x.drawio; draw.io
-  opens all three for editing. Auto layout, line routing and a geometry check come from the engine. Use for
+  them) from a YAML spec, and keep them editable. One render writes one file, x.drawio.png: an image you can paste anywhere that
+  also opens as an editable diagram in draw.io. Auto layout, line routing and a geometry check come from the engine. Use for
   "아키텍처 그려줘", "Azure 구성도", "아키텍처 다이어그램", "구성도 이미지", "draw.io로 그려줘",
   "architecture diagram", "Azure diagram", "reference architecture", "draw.io".
 license: MIT
@@ -33,7 +33,7 @@ The first call sets up `~/.azure-arch`: Python packages, the Azure icon set and 
 
 | Command | Purpose |
 |---|---|
-| `render spec.yaml -o out/<name>` | Write `out/<name>.drawio.png`, `out/<name>.drawio.svg` and `out/<name>.drawio`, and print warnings |
+| `render spec.yaml -o out/<name>` | Write one `out/<name>.drawio.png` (the image, with the draw.io diagram inside) and print warnings. Add `--svg` for a vector `out/<name>.drawio.svg` |
 | `check spec.yaml` | Run the geometry check: overlaps, lines through boxes or text, labels on frames, crossings |
 | `icons <query>` | Search icon refs, for example `icons "front door"` or `icons fluent:person` |
 | `setup` | Install or repair the runtime in `~/.azure-arch` |
@@ -83,23 +83,22 @@ Full field list, defaults and examples: `references/spec.md`. Icon names and fra
 
 The draw.io cell ids are the YAML ids, so a node keeps its id in both files.
 
-- Small visual changes (move a box, recolor, add a note): open `<name>.drawio.png`, `<name>.drawio.svg` or
-  `<name>.drawio` in draw.io (desktop app, app.diagrams.net, or the VS Code Draw.io Integration extension). Keep the
-  `.drawio.png` and `.drawio.svg` endings, or draw.io opens the file as a plain image.
+- Small visual changes (move a box, recolor, add a note): open `<name>.drawio.png` in draw.io (desktop app,
+  app.diagrams.net, or the VS Code Draw.io Integration extension). The same works for `<name>.drawio.svg` from `--svg`.
+  Keep the `.drawio.png` ending: VS Code opens only `.drawio.png` / `.drawio.svg` as an editable diagram.
 - Structural changes (add or remove a service, a frame or an edge, change the layout): edit the YAML and render
   again.
-- Edits made in draw.io are not written back to the YAML. A new render overwrites the three files. Before you
+- Edits made in draw.io are not written back to the YAML. A new render overwrites the file. Before you
   render again over a hand-edited file, tell the user, and save the edited copy under another name when they want
   to keep it.
 
 ## Output
 
-`render -o out/<name>` writes three files. Put them where the user asked. With no location given, use `out/` next to
-the spec.
+`render -o out/<name>` writes one file, `<name>.drawio.png`. Put it where the user asked. With no location given, use `out/`
+next to the spec.
 
 - `<name>.drawio.png`: the picture, with the draw.io diagram inside the PNG.
-- `<name>.drawio.svg`: the vector picture, with the draw.io diagram inside the SVG.
-- `<name>.drawio`: the plain draw.io file.
+- `<name>.drawio.svg`: only with `--svg`. A vector picture, with the draw.io diagram inside the SVG.
 
 ## Additional resources
 

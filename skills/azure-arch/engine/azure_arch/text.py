@@ -94,6 +94,18 @@ def font_families() -> list[str]:
     return out
 
 
+def cjk_family_css() -> str:
+    """font-family for Hangul/CJK runs: the CJK font first, so its own bold face is used (fallback drops the weight)."""
+    f = font_file("cjk", False)
+    first = [f"'{ImageFont.truetype(f, 12).getname()[0]}'"] if f else []
+    return ", ".join(dict.fromkeys(first + ["'Malgun Gothic'", "sans-serif"]))
+
+
+def script_runs(text: str) -> list[tuple[str, bool]]:
+    """Split text into (run, is_cjk) pieces, the same way the measurer does."""
+    return [(m.group(0), bool(m.group(1))) for m in _CJK_RUN.finditer(text)]
+
+
 def font_family_css() -> str:
     names = [f"'{n}'" for n in font_families()] + ["'Segoe UI'", "'Malgun Gothic'", "sans-serif"]
     return ", ".join(dict.fromkeys(names))
