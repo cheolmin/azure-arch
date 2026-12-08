@@ -1,0 +1,8 @@
+{
+  "name": "azure-arch",
+  "version": "0.1.0",
+  "description": "Draw Azure architecture diagrams (PNG, SVG, editable draw.io) from a YAML spec: official icons, service names, nested frames, flow text beside every line.",
+  "author": { "name": "cheolmin" },
+  "license": "MIT",
+  "keywords": ["azure", "architecture", "diagram", "drawio", "png", "svg"]
+}

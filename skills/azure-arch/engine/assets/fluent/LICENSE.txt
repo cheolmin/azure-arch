@@ -1,0 +1,4 @@
+Fluent UI System Icons (c) Microsoft Corporation, MIT License.
+https://github.com/microsoft/fluentui-system-icons
+A small subset is bundled so fluent: icons work without npm. The setup command installs the full
+@fluentui/svg-icons package when npm is available.

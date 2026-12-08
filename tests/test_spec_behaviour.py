@@ -1,0 +1,189 @@
+"""Behaviour through the public render() API and the CLI."""
+import re
+import subprocess
+import sys
+
+import yaml
+from azure_arch import api, geom as G, icons
+
+from conftest import SKILL
+
+ARCH = SKILL / "scripts" / "arch.py"
+
+
+def cli(*args, cwd=None):
+    return subprocess.run([sys.executable, str(ARCH), *map(str, args)], capture_output=True, text=True,
+                          encoding="utf-8", cwd=cwd)
+
+
+def write(tmp_path, spec, name="s.yaml"):
+    p = tmp_path / name
+    p.write_text(yaml.safe_dump(spec, allow_unicode=True), encoding="utf-8")
+    return p
+
+
+def icon_file_words(key: str) -> list[str]:
+    """Words of the icon's FILE name, read straight from the icon pack (independent of icons.service_name)."""
+    root = icons.paths.azure_icon_dir()
+    f = next(p for p in root.rglob("*.svg") if icons._norm(p.stem) == key)
+    return re.sub(r"^\d+-icon-service-", "", f.stem).replace("(", "").replace(")", "").split("-")
+
+
+def stem(w):
+    w = w.lower()
+    return w[:-1] if w.endswith("s") else w
+
+
+def test_icon_node_without_label_shows_official_service_name(tmp_path):
+    spec = {"nodes": [{"id": "a", "icon": "azure:stream-analytics-jobs"},
+                      {"id": "b", "icon": "azure:kubernetes-services"}]}
+    r = api.render(spec, tmp_path / "t")
+    texts = [e.text for e in r.elements if e.role == "node-label"]
+    words_a = " ".join(icon_file_words("stream-analytics-jobs"))
+    assert any(t.split("\n")[0] == words_a for t in texts), (words_a, texts)
+    first_b = [t for t in texts if "Kubernetes" in t][0].split("\n")[0]
+    assert {stem(w) for w in icon_file_words("kubernetes-services")} <= {stem(w) for w in first_b.split()}
+    assert r.warnings == []
+
+
+def test_label_not_naming_service_is_linted(tmp_path):
+    r = api.render({"nodes": [{"id": "a", "icon": "azure:key-vaults", "label": "Secrets"}]}, tmp_path / "t")
+    assert any(i["rule"] == "icon-label" for i in r.issues)
+
+
+def test_line_without_flow_text_is_linted(tmp_path):
+    spec = {"nodes": [{"id": "a", "icon": "azure:app-services", "pos": [1, 1]},
+                      {"id": "b", "icon": "azure:sql-database", "pos": [2, 1]},
+                      {"id": "c", "icon": "azure:key-vaults", "pos": [3, 1]}],
+            "edges": [{"from": "a", "to": "b"}, {"from": "b", "to": "c", "label": "Secret read"}]}
+    flagged = [i["ids"] for i in api.render(spec, tmp_path / "t").issues if i["rule"] == "edge-no-label"]
+    assert flagged == [["a->b"]]
+
+
+def two_node_back(tmp_path):
+    spec = {"nodes": [{"id": "a", "icon": "azure:app-services", "pos": [1, 1]},
+                      {"id": "b", "icon": "azure:sql-database", "pos": [2, 1]}],
+            "edges": [{"from": "a", "to": "b", "label": "SQL query", "back": "Result rows"}]}
+    return api.render(spec, tmp_path / "t")
+
+
+def test_back_draws_two_arrowheads_and_two_labels_on_opposite_sides(tmp_path):
+    r = two_node_back(tmp_path)
+    assert len(re.findall(r'class="arrowhead"', r.svg_text)) == 2
+    labels = {e.extra["which"]: e for e in r.elements if e.role == "edge-label"}
+    assert set(labels) == {"label", "back"}
+    line = next(e for e in r.elements if e.kind == "line")
+    assert line.arrow and line.head
+    y_line = line.pts[0][1]
+    ys = {k: v.box[1] + v.box[3] / 2 for k, v in labels.items()}
+    assert (ys["label"] - y_line) * (ys["back"] - y_line) < 0, ys
+
+
+def test_one_way_edge_has_one_arrowhead(tmp_path):
+    spec = {"nodes": [{"id": "a", "icon": "azure:app-services", "pos": [1, 1]},
+                      {"id": "b", "icon": "azure:sql-database", "pos": [2, 1]}],
+            "edges": [{"from": "a", "to": "b", "label": "SQL"}]}
+    r = api.render(spec, tmp_path / "t")
+    assert len(re.findall(r'class="arrowhead"', r.svg_text)) == 1
+
+
+def test_unknown_edge_endpoint_fails_clearly(tmp_path):
+    p = write(tmp_path, {"nodes": [{"id": "a", "icon": "azure:app-services"}], "edges": [{"from": "a", "to": "ghost"}]},
+              "bad.yaml")
+    res = cli("render", p, "-o", tmp_path / "x")
+    assert res.returncode != 0
+    assert "ghost" in res.stderr
+    assert not (tmp_path / "x.drawio.png").exists()
+    res = cli("check", p)
+    assert res.returncode != 0 and "ghost" in res.stderr
+
+
+def test_unknown_icon_warns_and_draws_placeholder(tmp_path):
+    spec = {"nodes": [{"id": "a", "icon": "azure:no-such-service-xyz", "label": "Mystery"}]}
+    r = api.render(spec, tmp_path / "t")
+    assert any("no-such-service-xyz" in w for w in r.warnings)
+    assert any(e.role == "icon-missing" for e in r.elements)
+    assert r.png.exists()
+    res = cli("render", write(tmp_path, spec), "-o", tmp_path / "cli")
+    assert res.returncode == 0 and "no-such-service-xyz" in res.stdout
+    assert (tmp_path / "cli.drawio.png").exists()
+
+
+def test_korean_labels_render(tmp_path):
+    from PIL import Image
+    spec = {"title": "한글 제목",
+            "nodes": [{"id": "a", "icon": "azure:app-services", "label": "웹 앱", "sub": "고객 포털", "pos": [1, 1]},
+                      {"id": "b", "icon": "azure:sql-database", "label": "데이터베이스", "pos": [2, 1]}],
+            "edges": [{"from": "a", "to": "b", "label": "주문 조회"}]}
+    r = api.render(spec, tmp_path / "t", scale=2)
+    im = Image.open(r.png).convert("L")
+    assert im.width == round(r.canvas.width * 2)
+    checked = 0
+    for e in r.elements:
+        if e.kind == "text" and re.search("[가-힣]", e.text):
+            x, y, w, h = [v * 2 for v in e.box]
+            crop = im.crop((int(x), int(y), int(x + w) + 1, int(y + h) + 1))
+            dark = sum(1 for px in crop.getdata() if px < 140)
+            assert dark > 30, f"blank region for {e.text!r}"
+            checked += 1
+    assert checked >= 4
+    assert "한글 제목" in r.svg_text and "웹 앱" in r.svg_text
+
+
+def test_cli_render_check_icons_doctor(tmp_path):
+    ex = SKILL / "examples" / "foundry-mlops.yaml"
+    res = cli("render", ex, "-o", tmp_path / "o" / "f", "--no-drawio", "--scale", "1", cwd=tmp_path)
+    assert res.returncode == 0, res.stderr
+    assert (tmp_path / "o" / "f.png").exists() and (tmp_path / "o" / "f.svg").exists()
+    assert not (tmp_path / "o" / "f.drawio").exists()
+    res = cli("check", ex, cwd=tmp_path)
+    assert res.returncode == 0 and "0 error" in res.stdout
+    res = cli("icons", "front door", cwd=tmp_path)
+    assert res.returncode == 0 and "azure:front-door-and-cdn-profiles" in res.stdout
+    res = cli("doctor", cwd=tmp_path)
+    assert res.returncode == 0 and "ready" in res.stdout
+
+
+def test_check_exits_1_on_error_severity(tmp_path):
+    spec = {"nodes": [{"id": "a", "icon": "azure:app-services", "pos": [1, 1]},
+                      {"id": "b", "icon": "azure:sql-database", "pos": [1, 1]}]}
+    res = cli("check", write(tmp_path, spec))
+    assert res.returncode == 1
+    assert "node-overlap" in res.stdout or "text-overlap" in res.stdout
+
+
+def test_groups_never_overlap_and_nest(tmp_path):
+    spec = yaml.safe_load((SKILL / "examples" / "web-3tier.yaml").read_text(encoding="utf-8"))
+    r = api.render(spec, tmp_path / "t")
+    gs = {e.ref: e.box for e in r.elements if e.role == "diagram-group"}
+    ids = list(gs)
+    for i in range(len(ids)):
+        for j in range(i + 1, len(ids)):
+            a, b = ids[i], ids[j]
+            if G.overlaps(gs[a], gs[b], 2):
+                assert G.inside(gs[a], gs[b]) or G.inside(gs[b], gs[a]), (a, b)
+    for g in spec["groups"]:
+        if g.get("parent"):
+            assert G.inside(gs[g["id"]], gs[g["parent"]], 1), g
+
+
+def test_auto_and_manual_layouts_render(tmp_path):
+    nodes = [{"id": "a", "icon": "azure:app-services"}, {"id": "b", "icon": "azure:sql-database"},
+             {"id": "c", "icon": "azure:key-vaults"}]
+    edges = [{"from": "a", "to": "b", "label": "SQL"}, {"from": "a", "to": "c", "label": "secret"}]
+    r = api.render({"layout": "auto", "nodes": nodes, "edges": edges}, tmp_path / "auto")
+    assert r.errors == [] and r.png.exists()
+    man = [dict(n, pos=[40 + 220 * i, 60 + (i % 2) * 150]) for i, n in enumerate(nodes)]
+    r = api.render({"layout": "manual", "nodes": man, "edges": edges}, tmp_path / "man")
+    assert r.errors == [] and r.png.exists()
+    xs = sorted(e.box[0] for e in r.elements if e.role == "diagram-node")
+    assert xs[1] - xs[0] > 150
+
+
+def test_explicit_size_is_respected(tmp_path):
+    spec = {"size": [900, 500], "nodes": [{"id": "a", "icon": "azure:app-services", "pos": [1, 1]},
+                                         {"id": "b", "icon": "azure:sql-database", "pos": [2, 1]}],
+            "edges": [{"from": "a", "to": "b", "label": "SQL"}]}
+    r = api.render(spec, tmp_path / "t")
+    assert (r.canvas.width, r.canvas.height) == (900, 500)
+    assert r.errors == []

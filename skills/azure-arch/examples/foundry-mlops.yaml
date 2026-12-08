@@ -1,0 +1,29 @@
+title: MLOps on Microsoft Foundry
+layout: grid
+groups:
+  - {id: region, label: Azure Korea Central, style: region}
+  - {id: foundry, label: Foundry project, style: highlight, parent: region, icon: "azure:foundry-project"}
+  - {id: runtime, label: Production runtime, style: vnet, parent: region}
+nodes:
+  - {id: data, icon: "azure:storage-accounts", sub: Training data, group: region, pos: [1, 1]}
+  - {id: aml, icon: "azure:azure-machine-learning", sub: Training and evaluation jobs, group: foundry, pos: [2, 1]}
+  - {id: models, icon: "azure:foundry-models", sub: Model catalog and registry, group: foundry, pos: [3, 1]}
+  - {id: agents, icon: "azure:foundry-agent-service", sub: Agents on the model, group: foundry, pos: [3, 2]}
+  - {id: acr, icon: "azure:container-registries", sub: Inference image, group: runtime, pos: [4, 1]}
+  - {id: kv, icon: "azure:key-vaults", sub: Keys and secrets, group: runtime, pos: [5, 1]}
+  - {id: aks, icon: "azure:kubernetes-services", sub: Online endpoint, group: runtime, pos: [4, 2]}
+  - {id: ai, icon: "azure:application-insights", sub: Drift and latency, group: region, pos: [4, 3]}
+  - {id: eg, icon: "azure:event-grid", sub: Retrain trigger, group: region, pos: [3, 3]}
+  - {id: dev, icon: "azure:azure-devops", sub: Pipeline and approvals, group: region, pos: [2, 3]}
+edges:
+  - {from: data, to: aml, label: Versioned dataset}
+  - {from: aml, to: models, label: Registered model, back: Eval metrics}
+  - {from: models, to: acr, label: Packaged image}
+  - {from: models, to: agents, label: Model deployment}
+  - {from: acr, to: aks, label: Image pull}
+  - {from: kv, to: aks, label: Secrets, exit: bottom, enter: right}
+  - {from: agents, to: aks, label: Tool calls, back: Answers}
+  - {from: aks, to: ai, label: Requests and scores}
+  - {from: ai, to: eg, label: Drift alert}
+  - {from: eg, to: dev, label: Start run}
+  - {from: dev, to: aml, label: Retrain job}

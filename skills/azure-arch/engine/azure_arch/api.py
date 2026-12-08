@@ -1,0 +1,112 @@
+"""Public API: render(spec, out) -> Result. One layout pass; SVG, PNG and draw.io replay it."""
+from __future__ import annotations
+
+import struct
+import zlib
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Iterable, Optional, Union
+from urllib.parse import quote
+
+from . import check as check_mod
+from . import layout, spec as spec_mod, svg as svg_mod, text as text_mod
+from .canvas import Canvas
+from .spec import Diagram, SpecError
+
+
+@dataclass
+class Result:
+    warnings: list[str] = field(default_factory=list)
+    issues: list[dict] = field(default_factory=list)
+    png: Optional[Path] = None
+    svg: Optional[Path] = None
+    drawio: Optional[Path] = None
+    canvas: Optional[Canvas] = None
+    svg_text: str = ""
+    drawio_text: str = ""
+
+    @property
+    def errors(self) -> list[dict]:
+        return [i for i in self.issues if i["severity"] == "error"]
+
+    @property
+    def elements(self):
+        """The element registry: every drawn element with its box in canvas px."""
+        return self.canvas.elems if self.canvas else []
+
+
+def lint(d: Diagram, cv: Canvas) -> list[dict]:
+    """Geometry lint plus the spec rule that every line says what flows on it."""
+    issues = check_mod.check_elems(cv.elems, (cv.width, cv.height))
+    for e in d.edges:
+        if not e.label:
+            issues.append(check_mod._issue("warning", "edge-no-label", f"line {e.src}->{e.dst} does not say what flows on it",
+                                           [f"{e.src}->{e.dst}"], "label: what goes from `from` to `to`; back: what returns"))
+    return issues
+
+
+def analyze(spec: Union[Diagram, dict, str, Path]) -> tuple[Canvas, list[dict]]:
+    """Lay the diagram out and lint it. No files written."""
+    d = spec_mod.load(spec)
+    cv = layout.build(d)
+    return cv, lint(d, cv)
+
+
+def _png_chunk(kind: bytes, data: bytes) -> bytes:
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+
+def embed_png_text(png: bytes, keyword: str, value: str) -> bytes:
+    """Insert a tEXt chunk after IHDR (draw.io's editable PNG keeps the diagram in a `mxfile` chunk)."""
+    assert png[:8] == b"\x89PNG\r\n\x1a\n"
+    pos = 8 + 8 + struct.unpack(">I", png[8:12])[0] + 4  # signature + IHDR chunk
+    chunk = _png_chunk(b"tEXt", keyword.encode("latin-1") + b"\x00" + value.encode("latin-1"))
+    return png[:pos] + chunk + png[pos:]
+
+
+def svg_to_png(svg_text: str, scale: float = 2.0) -> bytes:
+    import resvg_py
+    return bytes(resvg_py.svg_to_bytes(svg_string=svg_text, zoom=float(scale), font_files=text_mod.font_files(),
+                                       skip_system_fonts=False, font_family="Segoe UI"))
+
+
+def render(spec: Union[Diagram, dict, str, Path], out: Union[str, Path, None] = None, fmt: Iterable[str] = ("png", "svg"),
+           scale: float = 2.0, theme: Optional[str] = None, drawio: bool = True) -> Result:
+    """Render a spec. `out` is a path prefix (extension ignored): writes `<out>.drawio.png`, `<out>.drawio.svg` and
+    `<out>.drawio` (or plain `<out>.png` / `<out>.svg` when drawio=False). Returns warnings, lint issues and the
+    element registry. `out=None` renders in memory only."""
+    d = spec_mod.load(spec)
+    if theme:
+        d = d.model_copy(update={"theme": theme})
+    cv = layout.build(d)
+    res = Result(canvas=cv)
+    res.warnings = list(cv.warnings)
+    res.issues = lint(d, cv)
+    fmts = {f.lower() for f in fmt}
+    content = None
+    if drawio:
+        from . import drawio as drawio_mod
+        res.drawio_text = drawio_mod.to_drawio(cv)
+        content = res.drawio_text
+    res.svg_text = svg_mod.to_svg(cv, content)
+    if out is not None:
+        base = Path(out)
+        if base.suffix.lower() in (".png", ".svg", ".drawio"):
+            base = base.with_suffix("")
+            if base.suffix.lower() == ".drawio":
+                base = base.with_suffix("")
+        base.parent.mkdir(parents=True, exist_ok=True)
+        tag = ".drawio" if drawio else ""
+        if "svg" in fmts:
+            res.svg = base.with_name(base.name + tag + ".svg")
+            res.svg.write_text(res.svg_text, encoding="utf-8")
+        if "png" in fmts:
+            png = svg_to_png(res.svg_text, scale)
+            if drawio:
+                png = embed_png_text(png, "mxfile", quote(res.drawio_text, safe=""))
+            res.png = base.with_name(base.name + tag + ".png")
+            res.png.write_bytes(png)
+        if drawio:
+            res.drawio = base.with_name(base.name + ".drawio")
+            res.drawio.write_text(res.drawio_text, encoding="utf-8")
+    return res

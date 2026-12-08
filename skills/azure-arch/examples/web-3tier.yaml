@@ -1,0 +1,46 @@
+title: Web 3-tier on Azure
+layout: grid
+groups:
+  - {id: edge, label: Global edge, style: edge}
+  - {id: region, label: Azure Korea Central, style: region}
+  - {id: vnet, label: VNet 10.0.0.0/16, style: vnet, parent: region}
+  - {id: z1, label: Availability Zone 1, style: zone, parent: vnet}
+  - {id: z2, label: Availability Zone 2, style: zone, parent: vnet}
+  - {id: web1, label: Web subnet, style: subnet, parent: z1}
+  - {id: web2, label: Web subnet, style: subnet, parent: z2}
+  - {id: app1, label: App subnet, style: subnet, parent: z1}
+  - {id: app2, label: App subnet, style: subnet, parent: z2}
+  - {id: db1, label: DB subnet, style: subnet, parent: z1}
+  - {id: db2, label: DB subnet, style: subnet, parent: z2}
+nodes:
+  - {id: users, label: Users, sub: www.example.com, icon: "fluent:laptop", pos: [3, 1]}
+  - {id: dns, icon: "azure:dns-zones", sub: DNS service, group: edge, pos: [3, 2]}
+  - {id: afd, icon: "azure:front-door", sub: CDN + WAF, group: edge, pos: [3, 3]}
+  - {id: ddos, icon: "azure:ddos", sub: DDoS protection, group: edge, pos: [4, 2]}
+  - {id: agw, icon: "azure:application-gateways", sub: L7 load balancer, group: vnet, pos: [3, 4]}
+  - {id: vmss-web1, icon: "azure:vm-scale-sets", sub: Web servers, group: web1, pos: [2, 5]}
+  - {id: vmss-web2, icon: "azure:vm-scale-sets", sub: Web servers, group: web2, pos: [4, 5]}
+  - {id: ilb, icon: "azure:load-balancers", label: Internal Load Balancer, sub: L4, group: vnet, pos: [3, 6]}
+  - {id: vmss-app1, icon: "azure:vm-scale-sets", sub: App servers, group: app1, pos: [2, 7]}
+  - {id: vmss-app2, icon: "azure:vm-scale-sets", sub: App servers, group: app2, pos: [4, 7]}
+  - {id: sql1, icon: "azure:sql-database", sub: Primary, group: db1, pos: [2, 8]}
+  - {id: sql2, icon: "azure:sql-database", sub: Secondary, group: db2, pos: [4, 8]}
+  - {id: files, icon: "azure:files", sub: Shared storage, group: region, pos: [1, 7]}
+  - {id: redis, icon: "azure:redis", sub: Caching service, group: region, pos: [1, 8]}
+  - {id: blob, icon: "azure:storage-accounts", label: Blob Storage, sub: Static content, group: region, pos: [1, 4]}
+edges:
+  - {from: users, to: dns, label: www.example.com}
+  - {from: dns, to: afd, label: CNAME}
+  - {from: afd, to: agw, label: HTTPS, back: HTML}
+  - {from: agw, to: vmss-web1, label: HTTP, exit: bottom, enter: top}
+  - {from: agw, to: vmss-web2, label: HTTP, exit: bottom, enter: top}
+  - {from: vmss-web1, to: ilb, label: API call, back: JSON}
+  - {from: vmss-web2, to: ilb, label: API call, back: JSON}
+  - {from: ilb, to: vmss-app1, label: Balanced call}
+  - {from: ilb, to: vmss-app2, label: Balanced call}
+  - {from: vmss-app1, to: sql1, label: SQL}
+  - {from: vmss-app2, to: sql2, label: SQL}
+  - {from: sql1, to: sql2, label: Geo-replication}
+  - {from: vmss-app1, to: files, label: Shared files}
+  - {from: vmss-app1, to: redis, label: Session read/write}
+  - {from: vmss-web1, to: blob, label: Static assets}

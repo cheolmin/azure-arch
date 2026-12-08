@@ -1,0 +1,27 @@
+title: Hub-spoke network with on-premises connectivity
+layout: grid
+groups:
+  - {id: onprem, label: Headquarters data center, style: onprem}
+  - {id: region, label: Azure Korea Central, style: region}
+  - {id: hub, label: Hub VNet 10.0.0.0/16, style: vnet, parent: region}
+  - {id: spoke1, label: Spoke VNet 10.1.0.0/16 (web), style: vnet, parent: region}
+  - {id: spoke2, label: Spoke VNet 10.2.0.0/16 (data), style: vnet, parent: region}
+nodes:
+  - {id: users, label: Branch users, icon: "fluent:people", group: onprem, pos: [1, 1]}
+  - {id: fw-onprem, label: Corporate router, sub: BGP, icon: "fluent:server", group: onprem, pos: [1, 2]}
+  - {id: er, icon: "azure:expressroute-circuits", sub: Private peering, group: hub, pos: [2, 2]}
+  - {id: gw, icon: "azure:virtual-network-gateways", sub: Gateway subnet, group: hub, pos: [3, 2]}
+  - {id: fw, icon: "azure:firewalls", sub: Central inspection, group: hub, pos: [4, 2]}
+  - {id: bas, icon: "azure:bastions", sub: Admin access, group: hub, pos: [4, 1]}
+  - {id: web, icon: "azure:app-services", sub: Customer web app, group: spoke1, pos: [5, 1]}
+  - {id: sql, icon: "azure:sql-database", sub: Orders, group: spoke2, pos: [5, 3]}
+  - {id: mon, icon: "azure:log-analytics-workspaces", sub: Firewall logs, group: region, pos: [3, 3]}
+edges:
+  - {from: users, to: fw-onprem, label: Office traffic}
+  - {from: fw-onprem, to: er, label: BGP routes, back: Azure prefixes}
+  - {from: er, to: gw, label: Private circuit}
+  - {from: gw, to: fw, label: Inbound packets}
+  - {from: fw, to: web, label: Allowed HTTPS, exit: right, enter: bottom}
+  - {from: fw, to: sql, label: Allowed SQL, back: Result rows, exit: bottom, enter: left}
+  - {from: bas, to: web, label: SSH / RDP, style: dashed}
+  - {from: fw, to: mon, label: Flow logs, style: dashed, exit: bottom, enter: right}
