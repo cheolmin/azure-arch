@@ -1,0 +1,108 @@
+---
+name: azure-arch
+description: |
+  Draw Azure architecture diagrams that look like AWS reference architectures (official service icon, service name
+  under it, role on a second line, nested region / VNet / subnet frames, thin right-angle arrows with flow text beside
+  them) from a YAML spec, and keep them editable. One render writes x.drawio.png, x.drawio.svg and x.drawio; draw.io
+  opens all three for editing. Auto layout, line routing and a geometry check come from the engine. Use for
+  "아키텍처 그려줘", "Azure 구성도", "아키텍처 다이어그램", "구성도 이미지", "draw.io로 그려줘",
+  "architecture diagram", "Azure diagram", "reference architecture", "draw.io".
+license: MIT
+metadata:
+  version: "0.1.0"
+---
+
+# azure-arch
+
+The engine owns layout, line routing, label placement and the geometry check. You own the content and the YAML spec.
+Do not place coordinates by hand in draw.io XML or draw with another tool. Write or patch the spec and render again.
+
+In this file, `<skill>` is the folder that holds this SKILL.md, for example `~/.claude/skills/azure-arch` or
+`~/.copilot/skills/azure-arch`.
+
+## Runtime
+
+Run the CLI with Python 3.10 or later:
+
+```bash
+python <skill>/scripts/arch.py <command>
+```
+
+The first call sets up `~/.azure-arch`: Python packages, the Azure icon set and elkjs (needs Node.js for
+`layout: auto`). When `~/.msdeck` exists, setup reuses its icons. Run `arch.py setup` to do this step alone.
+
+| Command | Purpose |
+|---|---|
+| `render spec.yaml -o out/<name>` | Write `out/<name>.drawio.png`, `out/<name>.drawio.svg` and `out/<name>.drawio`, and print warnings |
+| `check spec.yaml` | Run the geometry check: overlaps, lines through boxes or text, labels on frames, crossings |
+| `icons <query>` | Search icon refs, for example `icons "front door"` or `icons fluent:person` |
+| `setup` | Install or repair the runtime in `~/.azure-arch` |
+
+## Loop
+
+1. Gather the requirements. Ask only what is missing: the services, what talks to what, the regions, VNets, subnets
+   and zones, the light or dark theme, and where to save the files. Do not ask again for what the user already said.
+2. Write the YAML spec. Start from the closest file in `<skill>/examples/`. Find each icon with `arch.py icons`.
+3. Render: `python <skill>/scripts/arch.py render spec.yaml -o out/<name>`.
+4. Open `out/<name>.drawio.png` and look at it. Check that every icon has its service name, that no label sits on a
+   line or a frame, that the frames nest as intended, and that the flow reads in one direction.
+5. Fix the YAML, not the image, and render again. Repeat until the picture is clean.
+6. Run `arch.py check spec.yaml`. Fix every error and every warning that is a real defect.
+7. Report the three output paths, the spec path and any warnings you left, with the reason for each.
+
+## Drawing rules
+
+- Use Azure and Microsoft icons only: `azure:` for products, `fluent:` for people, devices and generic things.
+- Put the service name under each icon. Leave `label` empty and the engine writes the official name of the `azure:`
+  icon. Put the role in `sub`, for example `sub: 웹 서버` or `sub: 세션 캐시`.
+- Give every edge a `label` that says what flows from `from` to `to`, for example `HTTPS 요청` or `학습 데이터`. Add
+  `back` for what returns, for example `응답` or `결과`. An edge with `back` gets arrowheads at both ends.
+- Nest the frames from large to small: `region` › `vnet` › `subnet`. Put PaaS services that sit outside the VNet in
+  the region frame, and global services (Front Door, Azure DNS) outside the region frame.
+- Draw availability zones as `style: zone` frames. They are dashed.
+- Put processing stages in step boxes: a `style: step` group with `step: "②"`, and `style: step` nodes inside it
+  with `step: "(i)"`, `"(ii)"`.
+- Keep group titles short. Move details such as an address range or a SKU into a node `sub`.
+- Use `layout: grid` for most architectures. It gives a fixed reading order and stable nesting. Use `layout: auto`
+  for a simple flow with about 8 nodes or fewer. Use `layout: manual` to copy an existing picture exactly.
+
+Full field list, defaults and examples: `references/spec.md`. Icon names and frame badge icons:
+`references/icons.md`.
+
+## Fixing common problems
+
+| What you see | Fix in the YAML |
+|---|---|
+| Two boxes or frames overlap | Give the nodes other `pos` cells. Give sibling groups their own rows or columns |
+| A line runs through a box or a label | Set `exit` and `enter` sides on the edge, or move a node |
+| An edge label has no room | Shorten it, or move the text into the node `sub` (for example `sub: HTTPS`) |
+| Lines cross | Change the order of the nodes in a row or column |
+| A frame title is too long | Shorten it and move the detail into a node `sub` |
+
+## Editing
+
+The draw.io cell ids are the YAML ids, so a node keeps its id in both files.
+
+- Small visual changes (move a box, recolor, add a note): open `<name>.drawio.png`, `<name>.drawio.svg` or
+  `<name>.drawio` in draw.io (desktop app, app.diagrams.net, or the VS Code Draw.io Integration extension). Keep the
+  `.drawio.png` and `.drawio.svg` endings, or draw.io opens the file as a plain image.
+- Structural changes (add or remove a service, a frame or an edge, change the layout): edit the YAML and render
+  again.
+- Edits made in draw.io are not written back to the YAML. A new render overwrites the three files. Before you
+  render again over a hand-edited file, tell the user, and save the edited copy under another name when they want
+  to keep it.
+
+## Output
+
+`render -o out/<name>` writes three files. Put them where the user asked. With no location given, use `out/` next to
+the spec.
+
+- `<name>.drawio.png`: the picture, with the draw.io diagram inside the PNG.
+- `<name>.drawio.svg`: the vector picture, with the draw.io diagram inside the SVG.
+- `<name>.drawio`: the plain draw.io file.
+
+## Additional resources
+
+- `references/spec.md`: Diagram, Node, Group and Edge fields with defaults, layouts, styles and examples.
+- `references/icons.md`: how icon refs resolve, about 70 common Azure icons by category, and frame badge icons.
+- `examples/*.yaml`: complete specs for common architectures.
